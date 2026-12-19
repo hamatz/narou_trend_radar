@@ -30,6 +30,7 @@ FIRST_YEAR = 2013
 API = "https://ja.wikipedia.org/w/api.php"
 USER_AGENT = "narou-trend-radar/1.0 (https://github.com/hamatz/narou_trend_radar)"
 REFRESH_DAYS = 7  # 今年のページは更新が続くので、この日数ごとに取り直す
+PARSER_VERSION = 2  # 抜き出し方を変えたら上げる（保存済みの年も取り直す）
 
 
 # ---------- 取得 ----------
@@ -180,18 +181,37 @@ def parse_events(year: int, wikitext: str) -> list[dict]:
 
 
 def parse_year_markers(year: int, wikitext: str) -> dict:
-    """今年の漢字・新語流行語大賞（年間大賞）。見つからなければ空。"""
-    secs = sections(_COMMENT.sub("", wikitext))
+    """今年の漢字・新語流行語大賞（年間大賞）。見つからなければ空。
+    2023年までは「YYYY年の漢字」「YYYY年の流行語」節に太字で、
+    2024年以降は「今年の漢字」「流行語」節に箇条書きで書かれている。"""
+    secs = sections(_REF.sub("", _COMMENT.sub("", wikitext)))
     out = {}
     for key, body in secs.items():
         leaf = key.split("/")[-1]
-        if leaf == f"{year}年の漢字" and "kanji" not in out:
-            m = re.search(r"「'''(.*?)'''」", body)
+        if leaf in (f"{year}年の漢字", "今年の漢字") and "kanji" not in out:
+            m = (re.search(r"「'''(.*?)'''」", body)
+                 or re.search(r"\[\[:wikt:[^|\]]+\|([^\]]+)\]\]", body)
+                 or re.search(r"[『「]([^』」]{1,3})[』」]", body))
             if m:
                 out["kanji"] = to_plain(m.group(1))
-        if leaf == f"{year}年の流行語" and "buzzwords" not in out:
-            first = next((ln for ln in body.split("\n") if "'''" in ln), "")
-            words = [to_plain(w) for w in re.findall(r"'''(.*?)'''", first)]
+        if leaf in (f"{year}年の流行語", "流行語", "新語・流行語大賞") and "buzzwords" not in out:
+            lines = body.split("\n")
+            words: list[str] = []
+            # 新しい書式: 「年間大賞」の行の下に続く箇条書き
+            for i, ln in enumerate(lines):
+                if re.match(r"^[:;*\s]*年間大賞", ln):
+                    for nxt in lines[i + 1:]:
+                        mm = re.match(r"^:?\*\*+\s*(.*)$", nxt.strip())
+                        if not mm:
+                            break
+                        w = re.split(r"[（(]", to_plain(mm.group(1)))[0].strip()
+                        if w:
+                            words.append(w)
+                    break
+            # 古い書式: 最初の太字の行の受賞語
+            if not words:
+                first = next((ln for ln in lines if "'''" in ln), "")
+                words = [to_plain(w) for w in re.findall(r"'''(.*?)'''", first)]
             if words:
                 out["buzzwords"] = words
     return out
@@ -202,7 +222,7 @@ def update_year(year: int, force: bool = False) -> str:
     path = EVENTS_DIR / f"{year}.json.gz"
     old = read_gz_json(path)
     now = datetime.now(JST)
-    if old and not force:
+    if old and not force and old.get("parser", 1) >= PARSER_VERSION:
         fetched = datetime.fromisoformat(old["source"]["fetched_at"])
         is_closed = year < now.year - 1 or (year == now.year - 1 and now.month > 3)
         if is_closed or (now - fetched).days < REFRESH_DAYS:
@@ -212,10 +232,11 @@ def update_year(year: int, force: bool = False) -> str:
     if got is None:
         return "missing"
     wikitext, revid = got
-    if old and old["source"]["revid"] == revid:
+    if old and old["source"]["revid"] == revid and old.get("parser", 1) >= PARSER_VERSION:
         return "unchanged"
     data = {
         "year": year,
+        "parser": PARSER_VERSION,
         "source": {
             "title": title,
             "url": f"https://ja.wikipedia.org/wiki/{urllib.parse.quote(title)}",

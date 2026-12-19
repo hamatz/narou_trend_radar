@@ -84,6 +84,15 @@
   .events li .d { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; min-width: 3.2em; }
   .marker { display: inline-block; font-size: 12px; margin-right: 12px; color: var(--muted); }
   .marker b { color: var(--ink); font-weight: 600; }
+  .lane { margin-top: 2px; }
+  .lane svg { display: block; width: 100%; overflow: visible; }
+  .lane text { fill: var(--muted); font-size: 10.5px; }
+  .media-block { margin: 8px 0 4px; font-size: 12.5px; }
+  .media-block .row { display: flex; gap: 8px; align-items: center; padding: 2px 0; flex-wrap: wrap; }
+  .media-block summary { cursor: pointer; color: var(--muted); font-size: 12px; margin-top: 4px; }
+  .media-block details ul { max-height: 160px; }
+  .anime-card { display: grid; grid-template-columns: minmax(0, 1fr) 190px; gap: 10px; align-items: center;
+    padding: 6px 0; border-bottom: 1px solid var(--grid); font-size: 12.5px; }
 
   .badge { display: inline-block; font-size: 11px; padding: 0 6px; border-radius: 4px; background: var(--chip);
     color: var(--muted); margin-right: 4px; white-space: nowrap; }
@@ -155,12 +164,14 @@
         <button class="btn" id="kw-clear">クリア</button>
       </div>
       <div class="chart" id="kw-chart"></div>
+      <div class="lane" id="anime-lane" hidden></div>
       <div class="legend" id="kw-legend"></div>
       <div class="note" id="kw-note"></div>
       <div class="events" id="ev-panel" hidden>
         <div class="head"><b id="ev-title">この時期の出来事</b>
           <span class="sig">グラフにカーソルを合わせると、その時期の出来事に切り替わります。関連づけはしていません。</span></div>
         <div id="ev-markers"></div>
+        <div id="ev-media" class="media-block"></div>
         <ul id="ev-list"></ul>
       </div>
     </div>
@@ -454,6 +465,7 @@ function renderKwChart() {
   lineChart($("#kw-chart"), { dates, series, xLabel, yFormat: (v) => (v * 100).toFixed(1) + "%", height: 240, yMin: 0,
     onHover: (i) => showEvents(dates[i]) });
   // 初期表示は最新の月（日次表示でも、最新の1日は出来事が少ないので月単位で出す）
+  renderLane(dates, xLabel);
   const lastKey = dates[dates.length - 1];
   if (lastKey && (!evPinned || (!dates.includes(evPinned) && evPinned !== lastKey.slice(0, 7)))) showEvents(lastKey.slice(0, 7));
   $("#kw-legend").innerHTML = series.length
@@ -543,7 +555,8 @@ function renderAlbum() {
       <div class="head"><b>${m.slice(0, 4)}年${Number(m.slice(5))}月の出来事（${eventsFor(m).length}件）</b>
         ${EV.years[m.slice(0, 4)] ? `<a class="sig" href="${EV.years[m.slice(0, 4)].source.permalink}" target="_blank" rel="noopener">出典: Wikipedia「${m.slice(0, 4)}年の日本」</a>` : ""}</div>
       <div>${markersHtml(m.slice(0, 4))}</div>
-      <ul>${eventItems(eventsFor(m), m)}</ul></div>` : ""}`;
+      <ul>${eventItems(eventsFor(m), m)}</ul></div>` : ""}
+    ${MD ? albumMedia(m) : ""}`;
   $("#album").querySelectorAll(".kwrow").forEach((tr) => tr.addEventListener("click", () => {
     setRange("monthly");
     if (!selected.includes(tr.dataset.kw)) toggleKw(tr.dataset.kw); else renderKwChart();
@@ -581,7 +594,123 @@ function showEvents(key) {
   $("#ev-title").textContent = `${label}の出来事（${list.length}件）`;
   $("#ev-markers").innerHTML = markersHtml(key.slice(0, 4));
   $("#ev-list").innerHTML = eventItems(list, key.slice(0, 7));
+  $("#ev-media").innerHTML = mediaBlock(key);
 }
+// ---------- アニメ・ドラマの放送時期（Wikipedia の一覧） ----------
+let MD = null;  // { items: [[kind(0=アニメ,1=ドラマ), start, end, title, narou, ncodes, studio/genre]], traces: {ncode: {title, months}} }
+const addDays = (d, n) => { const t = new Date(d + "T00:00:00Z"); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
+function periodOf(key) {
+  if (key.length === 10) return [key, key];
+  const [y, m] = key.split("-").map(Number);
+  const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  return [`${key}-01`, `${key}-${String(last).padStart(2, "0")}`];
+}
+const isAiring = (it, s, e) => it[1] <= e && (it[2] || addDays(it[1], 91)) >= s;
+function mediaFor(key) {
+  if (!MD) return null;
+  const [s, e] = periodOf(key);
+  return {
+    narou: MD.items.filter((it) => it[0] === 0 && it[4] && isAiring(it, s, e)),
+    anime: MD.items.filter((it) => it[0] === 0 && it[1] >= s && it[1] <= e),
+    drama: MD.items.filter((it) => it[0] === 1 && it[1] >= s && it[1] <= e),
+  };
+}
+const ncodeLink = (codes) => codes && codes.length
+  ? codes.slice(0, 2).map((c) => `<a class="sig" href="${novelUrl(c)}" target="_blank" rel="noopener">${c}</a>`).join(" ") : "";
+const period = (it) => `${it[1].slice(5).replace("-", "/")}〜${it[2] ? it[2].slice(5).replace("-", "/") : ""}`;
+function startsLists(md) {
+  const list = (items, kind) => items.length ? `<details><summary>この時期に始まった${kind} ${items.length}本</summary>
+      <ul>${items.map((it) => `<li><span class="d">${it[1].slice(5).replace("-", "/")}</span><span>${esc(it[3])}${it[6] ? ` <span class="sig">${esc(it[6])}</span>` : ""}${it[4] ? ' <span class="badge">なろう原作</span>' : ""}</span></li>`).join("")}</ul></details>` : "";
+  return list(md.anime, "アニメ") + list(md.drama, "ドラマ（クール単位）");
+}
+function mediaBlock(key) {
+  const md = mediaFor(key);
+  if (!md) return "";
+  const narou = md.narou.length
+    ? md.narou.map((it) => `<div class="row"><span class="badge">原作アニメ</span>${esc(it[3])}<span class="sig">${period(it)}</span>${ncodeLink(it[5])}</div>`).join("")
+    : `<div class="row sig">放送中のなろう原作アニメはありません</div>`;
+  return narou + startsLists(md);
+}
+// キーワード推移の下に、なろう原作アニメの放送本数を同じ時間軸で並べる
+function renderLane(dates, xLabel) {
+  const el = $("#anime-lane");
+  if (!MD) { el.hidden = true; return; }
+  el.hidden = false;
+  const W = el.clientWidth || 600, H = 30, m = { l: 48, r: 16 };
+  const iw = W - m.l - m.r, n = Math.max(dates.length - 1, 1);
+  const counts = dates.map((d) => mediaFor(d).narou.length);
+  const max = Math.max(...counts, 1);
+  const bw = Math.max(1.5, (iw / Math.max(dates.length, 1)) * 0.7);
+  const X = (i) => m.l + (dates.length === 1 ? iw / 2 : (i / n) * iw);
+  const bars = counts.map((c, i) => c ? `<rect x="${X(i) - bw / 2}" y="${H - 4 - (c / max) * (H - 8)}" width="${bw}" height="${(c / max) * (H - 8)}" rx="1" fill="var(--faint)"/>` : "").join("");
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}">
+    <text x="${m.l - 4}" y="${H / 2 - 2}" text-anchor="end" style="font-size:9.5px">原作</text>
+    <text x="${m.l - 4}" y="${H / 2 + 9}" text-anchor="end" style="font-size:9.5px">アニメ</text>
+    <line x1="${m.l}" x2="${W - m.r}" y1="${H - 4}" y2="${H - 4}" stroke="var(--line)"/>${bars}
+    <rect class="hit" x="${m.l}" y="0" width="${iw}" height="${H}" fill="transparent"/></svg>`;
+  const svg = $("svg", el);
+  $(".hit", el).addEventListener("mousemove", (e) => {
+    const r = svg.getBoundingClientRect();
+    const i = Math.max(0, Math.min(dates.length - 1, Math.round((((e.clientX - r.left) / r.width) * W - m.l) / iw * n)));
+    const md = mediaFor(dates[i]);
+    showTip(`<div>${esc(dates[i])}・放送中のなろう原作アニメ ${md.narou.length}本</div>` +
+      md.narou.slice(0, 8).map((it) => `<div class="row">${esc(it[3])}</div>`).join("") +
+      (md.narou.length > 8 ? `<div class="sig">ほか${md.narou.length - 8}本</div>` : ""), e);
+    showEvents(dates[i]);
+  });
+  $(".hit", el).addEventListener("mouseleave", hideTip);
+}
+// 原作のランキング推移（放送開始の前後12か月、上ほど上位。網掛けが放送期間）
+function animeTrace(it) {
+  const code = (it[5] || []).find((c) => MD.traces[c]);
+  if (!code) return `<span class="sig">ランキング記録なし</span>`;
+  const t = MD.traces[code].months;
+  const [y0, m0] = it[1].split("-").map(Number);
+  const months = [];
+  for (let k = -12; k <= 12; k++) {
+    const d = new Date(Date.UTC(y0, m0 - 1 + k, 1));
+    months.push(d.toISOString().slice(0, 7));
+  }
+  const vals = months.map((mm) => (t[mm] ? t[mm][1] : null));
+  const w = 190, h = 34, X = (i) => 2 + (i / (months.length - 1)) * (w - 4);
+  const endKey = (it[2] || addDays(it[1], 91)).slice(0, 7);
+  const a = months.indexOf(it[1].slice(0, 7)), b = Math.max(a, months.indexOf(endKey) >= 0 ? months.indexOf(endKey) : months.length - 1);
+  const Y = (r) => 2 + ((r - 1) / 299) * (h - 4);
+  let d = "", pen = false;
+  vals.forEach((v, i) => { if (v == null) { pen = false; return; } d += (pen ? "L" : "M") + X(i).toFixed(1) + " " + Y(v).toFixed(1); pen = true; });
+  const dots = vals.map((v, i) => (v == null ? "" : `<circle cx="${X(i)}" cy="${Y(v)}" r="1.6" fill="var(--accent)"/>`)).join("");
+  const inRank = vals.filter((v) => v != null).length;
+  return `<svg width="${w}" height="${h}" role="img" aria-label="原作の月ごとの最高順位">
+      <rect x="${X(a) - 2}" y="0" width="${X(b) - X(a) + 4}" height="${h}" fill="var(--chip)"/>
+      <path d="${d}" fill="none" stroke="var(--accent)" stroke-width="1.5"/>${dots}</svg>
+    <div class="sig">${inRank ? `前後2年のうち${inRank}か月ランクイン` : "前後2年はランク外"}</div>`;
+}
+function albumMedia(m) {
+  const md = mediaFor(m);
+  if (!md) return "";
+  const cards = md.narou.map((it) => `<div class="anime-card"><div><span class="badge">原作アニメ</span>${esc(it[3])}
+      <div class="sig">${period(it)}${it[6] ? "・" + esc(it[6]) : ""} ${ncodeLink(it[5])}</div></div><div>${animeTrace(it)}</div></div>`).join("");
+  return `<div class="events"><div class="head"><b>${m.slice(0, 4)}年${Number(m.slice(5))}月のアニメ・ドラマ</b>
+      <span class="sig">原作のグラフ: 放送開始の前後12か月の月間最高順位（上ほど上位、網掛けが放送期間）</span></div>
+    <div class="media-block">${cards || '<div class="row sig">放送中のなろう原作アニメはありません</div>'}
+    ${startsLists(md)}</div></div>`;
+}
+function loadMedia() {
+  return fetch("./data/media.json", { cache: "no-store" })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((md) => {
+      if (!md || !md.items) return;
+      MD = md;
+      const credit = $("#ev-credit");
+      credit.hidden = false;
+      credit.innerHTML += (credit.innerHTML ? "<br>" : "") + `アニメ・ドラマ: Wikipedia日本語版「${md.sources.map((s) => `<a href="${s.url}" target="_blank" rel="noopener">${esc(s.title)}</a>`).join("」「")}」の表から機械的に抜き出したものです（CC BY-SA 4.0）。なろう原作かどうかは、Wikipedia の「小説家になろうの小説」カテゴリと作品ページへのリンクで判定しているため、記事の無い作品は漏れます。ドラマはクール単位です。`;
+      evPinned = null;
+      renderKwChart();
+      if (LT) renderAlbum();
+    })
+    .catch(() => {});
+}
+
 function loadEvents() {
   return fetch("./data/events.json", { cache: "no-store" })
     .then((r) => (r.ok ? r.json() : null))
@@ -675,7 +804,8 @@ fetch("./data/latest_report.json", { cache: "no-store" })
         fillKwOptions(); renderAlbumMonths(); renderAlbum();
       })
       .catch(() => {})
-      .then(loadEvents);
+      .then(loadEvents)
+      .then(loadMedia);
   })
   .catch((e) => { $("#meta").textContent = "データがまだありません。Actions のワークフローを一度実行してください（" + e.message + "）"; });
 </script>

@@ -97,6 +97,25 @@ def movers(table, n=12):
 
 
 # ---------- 作品 ----------
+def anime_status(day: str) -> dict[str, str]:
+    """ncode → 「アニメ放送中」/「アニメ化済」（なろう原作アニメの一覧から）。"""
+    from media import MEDIA_PATH, airing
+    from common import read_gz_json
+    data = read_gz_json(MEDIA_PATH)
+    out: dict[str, str] = {}
+    if not data:
+        return out
+    for it in data["items"]:
+        if not it.get("narou") or it["kind"] != "anime" or it["start"] > day:
+            continue
+        for code in it["ncodes"]:
+            if airing(it, day, day):
+                out[code] = "アニメ放送中"
+            else:
+                out.setdefault(code, "アニメ化済")
+    return out
+
+
 def build_novels(day, rk_dates, meta):
     idx = rk_dates.index(day)
     today = read_ranking(day)
@@ -112,6 +131,7 @@ def build_novels(day, rk_dates, meta):
     snap = {x["ncode"]: x for x in (read_snapshot(day) or [])}
     prev_snap = {x["ncode"]: x for x in (read_snapshot(add_days(day, -1)) or [])}
     kw_cache: dict = {}
+    anime = anime_status(day)
 
     novels = []
     for code, pt, rank in today:
@@ -142,7 +162,9 @@ def build_novels(day, rk_dates, meta):
             tags.append("ロングラン")
         if age is not None and age <= 30:
             tags.append("新作")
-        if media:
+        if code in anime:
+            tags.append(anime[code])
+        elif media:
             tags.append("書籍化等")
         trace = [p.get(code, (None, None))[1] for p in reversed(past[:TRACE_DAYS - 1])] + [rank]
         genre = (rec or {}).get("g")
