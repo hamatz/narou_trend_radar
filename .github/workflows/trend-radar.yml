@@ -7,7 +7,7 @@ on:
   push:
     branches: [main]
     # ダッシュボードを直したとき・手元で過去分を取り込んで push したときは再デプロイだけ行う
-    paths: ["index.html", "data/longterm.json"]
+    paths: ["index.html", "data/longterm.json", "data/events/**"]
 
 permissions:
   contents: write
@@ -42,6 +42,10 @@ jobs:
 
       - name: Build history (recent days)
         run: python scripts/build_history.py
+
+      - name: Update world events (Wikipedia)
+        continue-on-error: true   # Wikipedia 側の失敗でなろうの集計を止めない
+        run: python scripts/events.py
 
       - name: Analyze
         run: python scripts/analyze.py
@@ -85,6 +89,7 @@ jobs:
             [ -f "data/$f" ] && cp "data/$f" _site/data/ || echo "no $f yet"
           done
           [ -d data/insights ] && cp -r data/insights _site/data/ || true
+          python3 scripts/events.py --bundle _site/data/events.json || echo "no events"
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

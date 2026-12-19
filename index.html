@@ -76,6 +76,14 @@
   .kwrow:hover td { background: var(--chip); }
   .kwrow.on td:first-child { box-shadow: inset 3px 0 0 var(--sel, var(--accent)); }
   .empty { color: var(--faint); font-size: 12.5px; padding: 8px 0; }
+  .events { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 10px; }
+  .events .head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .events .head b { font-size: 13px; }
+  .events ul { list-style: none; margin: 6px 0 0; padding: 0; max-height: 220px; overflow-y: auto; }
+  .events li { display: flex; gap: 10px; padding: 3px 0; font-size: 12.5px; border-bottom: 1px solid var(--grid); }
+  .events li .d { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; min-width: 3.2em; }
+  .marker { display: inline-block; font-size: 12px; margin-right: 12px; color: var(--muted); }
+  .marker b { color: var(--ink); font-weight: 600; }
 
   .badge { display: inline-block; font-size: 11px; padding: 0 6px; border-radius: 4px; background: var(--chip);
     color: var(--muted); margin-right: 4px; white-space: nowrap; }
@@ -149,6 +157,12 @@
       <div class="chart" id="kw-chart"></div>
       <div class="legend" id="kw-legend"></div>
       <div class="note" id="kw-note"></div>
+      <div class="events" id="ev-panel" hidden>
+        <div class="head"><b id="ev-title">この時期の出来事</b>
+          <span class="sig">グラフにカーソルを合わせると、その時期の出来事に切り替わります。関連づけはしていません。</span></div>
+        <div id="ev-markers"></div>
+        <ul id="ev-list"></ul>
+      </div>
     </div>
   </section>
 
@@ -209,6 +223,7 @@
     </div>
   </section>
 
+  <p class="note" id="ev-credit" hidden></p>
   <p class="note">データ: 小説家になろう 公式API（日間ランキング上位300作品、2013年5月〜）。GitHub Actions で毎日自動更新。
   作品のキーワード・ジャンルは取得時点のもので、当時から書き換えられている場合があります。削除・非公開になった作品は集計から外れるため、古い時期ほど残った作品に偏ります。</p>
 </div>
@@ -271,7 +286,7 @@ function sparkline(values, { w = 96, h = 24, invert = false, color = "--accent" 
     <circle cx="${X(li)}" cy="${Y(lv)}" r="2.2" fill="var(${color})"/></svg>`;
 }
 
-function lineChart(el, { dates, series, yFormat = (v) => v, height = 220, yMin = null, xLabel = md }) {
+function lineChart(el, { dates, series, yFormat = (v) => v, height = 220, yMin = null, xLabel = md, onHover = null }) {
   el.innerHTML = "";
   const W = el.clientWidth || 600, H = height;
   const m = { t: 10, r: 16, b: 24, l: 48 };
@@ -316,6 +331,7 @@ function lineChart(el, { dates, series, yFormat = (v) => v, height = 220, yMin =
     const r = svg.getBoundingClientRect();
     const px = ((e.clientX - r.left) / r.width) * W;
     const i = Math.max(0, Math.min(dates.length - 1, Math.round(((px - m.l) / iw) * n)));
+    if (onHover) onHover(i);
     xh.setAttribute("x1", X(i)); xh.setAttribute("x2", X(i)); xh.setAttribute("visibility", "visible");
     dots.innerHTML = series.map((s) => s.values[i] == null ? "" :
       `<circle cx="${X(i)}" cy="${Y(s.values[i])}" r="4" fill="var(${s.color})" stroke="var(--surface)" stroke-width="2"/>`).join("");
@@ -435,7 +451,11 @@ function renderKwChart() {
     if (!vals) missing.push(k);
     return { name: k, values: vals || dates.map(() => null), color: SERIES[i] };
   });
-  lineChart($("#kw-chart"), { dates, series, xLabel, yFormat: (v) => (v * 100).toFixed(1) + "%", height: 240, yMin: 0 });
+  lineChart($("#kw-chart"), { dates, series, xLabel, yFormat: (v) => (v * 100).toFixed(1) + "%", height: 240, yMin: 0,
+    onHover: (i) => showEvents(dates[i]) });
+  // 初期表示は最新の月（日次表示でも、最新の1日は出来事が少ないので月単位で出す）
+  const lastKey = dates[dates.length - 1];
+  if (lastKey && (!evPinned || (!dates.includes(evPinned) && evPinned !== lastKey.slice(0, 7)))) showEvents(lastKey.slice(0, 7));
   $("#kw-legend").innerHTML = series.length
     ? series.map((s) => `<span><span class="sw" style="background:var(${s.color})"></span>${esc(s.name)}</span>`).join("")
     : `<span>表のキーワードをクリックするか、上の欄に入力してください</span>`;
@@ -518,12 +538,65 @@ function renderAlbum() {
         <div><h2 style="font-size:13px">その月の上位キーワード</h2>${kwList(a.top_keywords.slice(0, 8), false)}</div>
       </div>
     </div>
-    <p class="note">キーワードをクリックすると、上の「キーワード推移」に全期間で追加されます。</p>`;
+    <p class="note">キーワードをクリックすると、上の「キーワード推移」に全期間で追加されます。</p>
+    ${EV ? `<div class="events">
+      <div class="head"><b>${m.slice(0, 4)}年${Number(m.slice(5))}月の出来事（${eventsFor(m).length}件）</b>
+        ${EV.years[m.slice(0, 4)] ? `<a class="sig" href="${EV.years[m.slice(0, 4)].source.permalink}" target="_blank" rel="noopener">出典: Wikipedia「${m.slice(0, 4)}年の日本」</a>` : ""}</div>
+      <div>${markersHtml(m.slice(0, 4))}</div>
+      <ul>${eventItems(eventsFor(m), m)}</ul></div>` : ""}`;
   $("#album").querySelectorAll(".kwrow").forEach((tr) => tr.addEventListener("click", () => {
     setRange("monthly");
     if (!selected.includes(tr.dataset.kw)) toggleKw(tr.dataset.kw); else renderKwChart();
     $("#kw-chart").scrollIntoView({ behavior: "smooth", block: "center" });
   }));
+}
+
+// ---------- 出来事（Wikipedia「YYYY年の日本」） ----------
+let EV = null;        // { years: {YYYY: {markers, source}}, months: {YYYY-MM: [[day, text], ...]} }
+let evPinned = null;  // いま表示している期間（日付 or 月）
+function eventsFor(key) {
+  if (!EV) return [];
+  const list = EV.months[key.slice(0, 7)] || [];
+  if (key.length === 7) return list;
+  const day = key.slice(8, 10);
+  return list.filter(([d]) => d === day);
+}
+function markersHtml(year) {
+  const y = EV && EV.years[year];
+  if (!y || !y.markers) return "";
+  const mk = y.markers, parts = [];
+  if (mk.kanji) parts.push(`<span class="marker">今年の漢字 <b>${esc(mk.kanji)}</b></span>`);
+  if (mk.buzzwords && mk.buzzwords.length) parts.push(`<span class="marker">新語・流行語大賞 <b>${mk.buzzwords.map(esc).join("・")}</b></span>`);
+  return parts.join("");
+}
+function eventItems(list, key) {
+  if (!list.length) return `<li><span class="d"></span><span class="sig">記載なし</span></li>`;
+  return list.map(([d, t]) => `<li><span class="d">${d ? `${Number(key.slice(5, 7))}/${Number(d)}` : `${Number(key.slice(5, 7))}月`}</span><span>${esc(t)}</span></li>`).join("");
+}
+function showEvents(key) {
+  if (!EV || !key || key === evPinned) return;
+  evPinned = key;
+  const list = eventsFor(key);
+  const label = key.length === 7 ? `${key.slice(0, 4)}年${Number(key.slice(5))}月` : `${key.slice(0, 4)}年${Number(key.slice(5, 7))}月${Number(key.slice(8))}日`;
+  $("#ev-title").textContent = `${label}の出来事（${list.length}件）`;
+  $("#ev-markers").innerHTML = markersHtml(key.slice(0, 4));
+  $("#ev-list").innerHTML = eventItems(list, key.slice(0, 7));
+}
+function loadEvents() {
+  return fetch("./data/events.json", { cache: "no-store" })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((ev) => {
+      if (!ev || !ev.months) return;
+      EV = ev;
+      $("#ev-panel").hidden = false;
+      const yrs = Object.keys(EV.years).sort();
+      $("#ev-credit").hidden = false;
+      $("#ev-credit").innerHTML = `出来事: Wikipedia日本語版の各年のページ「<a href="${EV.years[yrs[yrs.length - 1]].source.url}" target="_blank" rel="noopener">${yrs[yrs.length - 1]}年の日本</a>」など（${yrs[0]}〜${yrs[yrs.length - 1]}年）の「できごと」節を、選別・要約せずに機械的に抜き出したものです（<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ja" target="_blank" rel="noopener">CC BY-SA 4.0</a>）。年によって記載の細かさが違います（最近の年ほど件数が多い）。なろうのデータとの関連づけはしていません。`;
+      evPinned = null;
+      renderKwChart();
+      if (LT) renderAlbum();
+    })
+    .catch(() => {});
 }
 
 function setRange(r) {
@@ -601,7 +674,8 @@ fetch("./data/latest_report.json", { cache: "no-store" })
         $("#range").hidden = false;
         fillKwOptions(); renderAlbumMonths(); renderAlbum();
       })
-      .catch(() => {});
+      .catch(() => {})
+      .then(loadEvents);
   })
   .catch((e) => { $("#meta").textContent = "データがまだありません。Actions のワークフローを一度実行してください（" + e.message + "）"; });
 </script>
