@@ -1,0 +1,5104 @@
+{
+ "generated_at": "2026-12-19T10:52:14+09:00",
+ "date": "2026-12-19",
+ "compared_with": null,
+ "days_of_history": 1,
+ "summary": {
+  "n": 300,
+  "total_dp": 169990,
+  "turnover": null,
+  "new_entries": null,
+  "top10_share": 0.276
+ },
+ "series": {
+  "dates": [
+   "2026-12-19"
+  ],
+  "turnover": [
+   null
+  ],
+  "top10_share": [
+   0.276
+  ],
+  "total_dp": [
+   169990
+  ],
+  "new_entries": [
+   null
+  ]
+ },
+ "genres": [
+  {
+   "code": "101",
+   "name": "異世界〔恋愛〕",
+   "count": 167,
+   "dp": 109250,
+   "share": 0.6427,
+   "spark": [
+    0.6427
+   ]
+  },
+  {
+   "code": "201",
+   "name": "ハイファンタジー",
+   "count": 69,
+   "dp": 32054,
+   "share": 0.1886,
+   "spark": [
+    0.1886
+   ]
+  },
+  {
+   "code": "302",
+   "name": "ヒューマンドラマ",
+   "count": 24,
+   "dp": 15972,
+   "share": 0.094,
+   "spark": [
+    0.094
+   ]
+  },
+  {
+   "code": "202",
+   "name": "ローファンタジー",
+   "count": 15,
+   "dp": 5548,
+   "share": 0.0326,
+   "spark": [
+    0.0326
+   ]
+  },
+  {
+   "code": "9999",
+   "name": "その他",
+   "count": 3,
+   "dp": 2026,
+   "share": 0.0119,
+   "spark": [
+    0.0119
+   ]
+  },
+  {
+   "code": "102",
+   "name": "現実世界〔恋愛〕",
+   "count": 5,
+   "dp": 1758,
+   "share": 0.0103,
+   "spark": [
+    0.0103
+   ]
+  },
+  {
+   "code": "307",
+   "name": "コメディー",
+   "count": 2,
+   "dp": 886,
+   "share": 0.0052,
+   "spark": [
+    0.0052
+   ]
+  },
+  {
+   "code": "301",
+   "name": "純文学",
+   "count": 3,
+   "dp": 512,
+   "share": 0.003,
+   "spark": [
+    0.003
+   ]
+  },
+  {
+   "code": "402",
+   "name": "宇宙",
+   "count": 3,
+   "dp": 480,
+   "share": 0.0028,
+   "spark": [
+    0.0028
+   ]
+  },
+  {
+   "code": "304",
+   "name": "推理",
+   "count": 1,
+   "dp": 370,
+   "share": 0.0022,
+   "spark": [
+    0.0022
+   ]
+  },
+  {
+   "code": "9901",
+   "name": "童話",
+   "count": 2,
+   "dp": 306,
+   "share": 0.0018,
+   "spark": [
+    0.0018
+   ]
+  },
+  {
+   "code": "401",
+   "name": "VRゲーム",
+   "count": 2,
+   "dp": 240,
+   "share": 0.0014,
+   "spark": [
+    0.0014
+   ]
+  },
+  {
+   "code": "9903",
+   "name": "エッセイ",
+   "count": 1,
+   "dp": 184,
+   "share": 0.0011,
+   "spark": [
+    0.0011
+   ]
+  },
+  {
+   "code": "305",
+   "name": "ホラー",
+   "count": 1,
+   "dp": 156,
+   "share": 0.0009,
+   "spark": [
+    0.0009
+   ]
+  },
+  {
+   "code": "403",
+   "name": "空想科学",
+   "count": 1,
+   "dp": 138,
+   "share": 0.0008,
+   "spark": [
+    0.0008
+   ]
+  },
+  {
+   "code": "303",
+   "name": "歴史",
+   "count": 1,
+   "dp": 110,
+   "share": 0.0006,
+   "spark": [
+    0.0006
+   ]
+  }
+ ],
+ "keywords": [
+  {
+   "key": "ざまぁ",
+   "count": 127,
+   "dp": 88024,
+   "share": 0.51782,
+   "dp_per_work": 693.1,
+   "recent_share": 0.51782,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.51782
+   ]
+  },
+  {
+   "key": "西洋",
+   "count": 88,
+   "dp": 40080,
+   "share": 0.23578,
+   "dp_per_work": 455.5,
+   "recent_share": 0.23578,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.23578
+   ]
+  },
+  {
+   "key": "異世界転生",
+   "count": 68,
+   "dp": 38006,
+   "share": 0.22358,
+   "dp_per_work": 558.9,
+   "recent_share": 0.22358,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.22358
+   ]
+  },
+  {
+   "key": "婚約破棄",
+   "count": 67,
+   "dp": 33838,
+   "share": 0.19906,
+   "dp_per_work": 505.0,
+   "recent_share": 0.19906,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.19906
+   ]
+  },
+  {
+   "key": "AI直接使用",
+   "count": 61,
+   "dp": 28966,
+   "share": 0.1704,
+   "dp_per_work": 474.9,
+   "recent_share": 0.1704,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.1704
+   ]
+  },
+  {
+   "key": "溺愛",
+   "count": 45,
+   "dp": 19438,
+   "share": 0.11435,
+   "dp_per_work": 432.0,
+   "recent_share": 0.11435,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.11435
+   ]
+  },
+  {
+   "key": "中世",
+   "count": 36,
+   "dp": 16234,
+   "share": 0.0955,
+   "dp_per_work": 450.9,
+   "recent_share": 0.0955,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.0955
+   ]
+  },
+  {
+   "key": "家族",
+   "count": 13,
+   "dp": 15394,
+   "share": 0.09056,
+   "dp_per_work": 1184.2,
+   "recent_share": 0.09056,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.09056
+   ]
+  },
+  {
+   "key": "自業自得",
+   "count": 26,
+   "dp": 15300,
+   "share": 0.09001,
+   "dp_per_work": 588.5,
+   "recent_share": 0.09001,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.09001
+   ]
+  },
+  {
+   "key": "ざまあ",
+   "count": 19,
+   "dp": 14914,
+   "share": 0.08773,
+   "dp_per_work": 784.9,
+   "recent_share": 0.08773,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.08773
+   ]
+  },
+  {
+   "key": "貴族令嬢",
+   "count": 5,
+   "dp": 14348,
+   "share": 0.0844,
+   "dp_per_work": 2869.6,
+   "recent_share": 0.0844,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.0844
+   ]
+  },
+  {
+   "key": "悪役令嬢",
+   "count": 23,
+   "dp": 14262,
+   "share": 0.0839,
+   "dp_per_work": 620.1,
+   "recent_share": 0.0839,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.0839
+   ]
+  },
+  {
+   "key": "勘違い",
+   "count": 17,
+   "dp": 12106,
+   "share": 0.07122,
+   "dp_per_work": 712.1,
+   "recent_share": 0.07122,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.07122
+   ]
+  },
+  {
+   "key": "令嬢",
+   "count": 12,
+   "dp": 10888,
+   "share": 0.06405,
+   "dp_per_work": 907.3,
+   "recent_share": 0.06405,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.06405
+   ]
+  },
+  {
+   "key": "ギャグ",
+   "count": 20,
+   "dp": 10728,
+   "share": 0.06311,
+   "dp_per_work": 536.4,
+   "recent_share": 0.06311,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.06311
+   ]
+  },
+  {
+   "key": "冤罪",
+   "count": 8,
+   "dp": 10462,
+   "share": 0.06154,
+   "dp_per_work": 1307.8,
+   "recent_share": 0.06154,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.06154
+   ]
+  },
+  {
+   "key": "貴族",
+   "count": 16,
+   "dp": 9876,
+   "share": 0.0581,
+   "dp_per_work": 617.2,
+   "recent_share": 0.0581,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.0581
+   ]
+  },
+  {
+   "key": "学園",
+   "count": 15,
+   "dp": 9552,
+   "share": 0.05619,
+   "dp_per_work": 636.8,
+   "recent_share": 0.05619,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.05619
+   ]
+  },
+  {
+   "key": "因果応報",
+   "count": 14,
+   "dp": 9348,
+   "share": 0.05499,
+   "dp_per_work": 667.7,
+   "recent_share": 0.05499,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.05499
+   ]
+  },
+  {
+   "key": "聖女",
+   "count": 15,
+   "dp": 8902,
+   "share": 0.05237,
+   "dp_per_work": 593.5,
+   "recent_share": 0.05237,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.05237
+   ]
+  },
+  {
+   "key": "年の差",
+   "count": 8,
+   "dp": 8666,
+   "share": 0.05098,
+   "dp_per_work": 1083.2,
+   "recent_share": 0.05098,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.05098
+   ]
+  },
+  {
+   "key": "魔法",
+   "count": 32,
+   "dp": 8208,
+   "share": 0.04829,
+   "dp_per_work": 256.5,
+   "recent_share": 0.04829,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.04829
+   ]
+  },
+  {
+   "key": "後悔",
+   "count": 14,
+   "dp": 7588,
+   "share": 0.04464,
+   "dp_per_work": 542.0,
+   "recent_share": 0.04464,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.04464
+   ]
+  },
+  {
+   "key": "身分差",
+   "count": 20,
+   "dp": 7426,
+   "share": 0.04368,
+   "dp_per_work": 371.3,
+   "recent_share": 0.04368,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.04368
+   ]
+  },
+  {
+   "key": "王子",
+   "count": 9,
+   "dp": 7144,
+   "share": 0.04203,
+   "dp_per_work": 793.8,
+   "recent_share": 0.04203,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.04203
+   ]
+  },
+  {
+   "key": "政略結婚",
+   "count": 4,
+   "dp": 7020,
+   "share": 0.0413,
+   "dp_per_work": 1755.0,
+   "recent_share": 0.0413,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.0413
+   ]
+  },
+  {
+   "key": "すれ違い",
+   "count": 11,
+   "dp": 6066,
+   "share": 0.03568,
+   "dp_per_work": 551.5,
+   "recent_share": 0.03568,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.03568
+   ]
+  },
+  {
+   "key": "求婚",
+   "count": 3,
+   "dp": 6038,
+   "share": 0.03552,
+   "dp_per_work": 2012.7,
+   "recent_share": 0.03552,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.03552
+   ]
+  },
+  {
+   "key": "職業もの",
+   "count": 14,
+   "dp": 5964,
+   "share": 0.03508,
+   "dp_per_work": 426.0,
+   "recent_share": 0.03508,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.03508
+   ]
+  },
+  {
+   "key": "婚約解消",
+   "count": 16,
+   "dp": 5894,
+   "share": 0.03467,
+   "dp_per_work": 368.4,
+   "recent_share": 0.03467,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.03467
+   ]
+  },
+  {
+   "key": "ダーク",
+   "count": 15,
+   "dp": 5672,
+   "share": 0.03337,
+   "dp_per_work": 378.1,
+   "recent_share": 0.03337,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.03337
+   ]
+  },
+  {
+   "key": "騎士",
+   "count": 9,
+   "dp": 5528,
+   "share": 0.03252,
+   "dp_per_work": 614.2,
+   "recent_share": 0.03252,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.03252
+   ]
+  },
+  {
+   "key": "家族愛",
+   "count": 8,
+   "dp": 5514,
+   "share": 0.03244,
+   "dp_per_work": 689.2,
+   "recent_share": 0.03244,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.03244
+   ]
+  },
+  {
+   "key": "成り上がり",
+   "count": 13,
+   "dp": 5338,
+   "share": 0.0314,
+   "dp_per_work": 410.6,
+   "recent_share": 0.0314,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.0314
+   ]
+  },
+  {
+   "key": "猫",
+   "count": 3,
+   "dp": 5312,
+   "share": 0.03125,
+   "dp_per_work": 1770.7,
+   "recent_share": 0.03125,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.03125
+   ]
+  },
+  {
+   "key": "乙女ゲーム",
+   "count": 11,
+   "dp": 5308,
+   "share": 0.03123,
+   "dp_per_work": 482.5,
+   "recent_share": 0.03123,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.03123
+   ]
+  },
+  {
+   "key": "王太子",
+   "count": 12,
+   "dp": 5268,
+   "share": 0.03099,
+   "dp_per_work": 439.0,
+   "recent_share": 0.03099,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.03099
+   ]
+  },
+  {
+   "key": "異世界転移",
+   "count": 13,
+   "dp": 5214,
+   "share": 0.03067,
+   "dp_per_work": 401.1,
+   "recent_share": 0.03067,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.03067
+   ]
+  },
+  {
+   "key": "チート",
+   "count": 18,
+   "dp": 4970,
+   "share": 0.02924,
+   "dp_per_work": 276.1,
+   "recent_share": 0.02924,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.02924
+   ]
+  },
+  {
+   "key": "恋愛部門異世界",
+   "count": 7,
+   "dp": 4748,
+   "share": 0.02793,
+   "dp_per_work": 678.3,
+   "recent_share": 0.02793,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.02793
+   ]
+  },
+  {
+   "key": "現代",
+   "count": 14,
+   "dp": 4734,
+   "share": 0.02785,
+   "dp_per_work": 338.1,
+   "recent_share": 0.02785,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.02785
+   ]
+  },
+  {
+   "key": "群像劇",
+   "count": 5,
+   "dp": 4694,
+   "share": 0.02761,
+   "dp_per_work": 938.8,
+   "recent_share": 0.02761,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.02761
+   ]
+  },
+  {
+   "key": "冒険",
+   "count": 15,
+   "dp": 4454,
+   "share": 0.0262,
+   "dp_per_work": 296.9,
+   "recent_share": 0.0262,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.0262
+   ]
+  },
+  {
+   "key": "平民",
+   "count": 3,
+   "dp": 4386,
+   "share": 0.0258,
+   "dp_per_work": 1462.0,
+   "recent_share": 0.0258,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.0258
+   ]
+  },
+  {
+   "key": "断罪",
+   "count": 4,
+   "dp": 4340,
+   "share": 0.02553,
+   "dp_per_work": 1085.0,
+   "recent_share": 0.02553,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.02553
+   ]
+  },
+  {
+   "key": "継母",
+   "count": 3,
+   "dp": 4334,
+   "share": 0.0255,
+   "dp_per_work": 1444.7,
+   "recent_share": 0.0255,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.0255
+   ]
+  },
+  {
+   "key": "ファンタジー女性",
+   "count": 4,
+   "dp": 4324,
+   "share": 0.02544,
+   "dp_per_work": 1081.0,
+   "recent_share": 0.02544,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.02544
+   ]
+  },
+  {
+   "key": "真実の愛",
+   "count": 5,
+   "dp": 4210,
+   "share": 0.02477,
+   "dp_per_work": 842.0,
+   "recent_share": 0.02477,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.02477
+   ]
+  },
+  {
+   "key": "婚約者",
+   "count": 6,
+   "dp": 4074,
+   "share": 0.02397,
+   "dp_per_work": 679.0,
+   "recent_share": 0.02397,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.02397
+   ]
+  },
+  {
+   "key": "謎解き",
+   "count": 3,
+   "dp": 3462,
+   "share": 0.02037,
+   "dp_per_work": 1154.0,
+   "recent_share": 0.02037,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.02037
+   ]
+  },
+  {
+   "key": "転生",
+   "count": 7,
+   "dp": 3452,
+   "share": 0.02031,
+   "dp_per_work": 493.1,
+   "recent_share": 0.02031,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.02031
+   ]
+  },
+  {
+   "key": "チートなし",
+   "count": 4,
+   "dp": 3360,
+   "share": 0.01977,
+   "dp_per_work": 840.0,
+   "recent_share": 0.01977,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.01977
+   ]
+  },
+  {
+   "key": "凡人枠",
+   "count": 3,
+   "dp": 3224,
+   "share": 0.01897,
+   "dp_per_work": 1074.7,
+   "recent_share": 0.01897,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.01897
+   ]
+  },
+  {
+   "key": "冬童話2027",
+   "count": 3,
+   "dp": 3186,
+   "share": 0.01874,
+   "dp_per_work": 1062.0,
+   "recent_share": 0.01874,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.01874
+   ]
+  },
+  {
+   "key": "追放",
+   "count": 12,
+   "dp": 3128,
+   "share": 0.0184,
+   "dp_per_work": 260.7,
+   "recent_share": 0.0184,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.0184
+   ]
+  },
+  {
+   "key": "ダンジョン",
+   "count": 10,
+   "dp": 3124,
+   "share": 0.01838,
+   "dp_per_work": 312.4,
+   "recent_share": 0.01838,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.01838
+   ]
+  },
+  {
+   "key": "身代わり",
+   "count": 3,
+   "dp": 3108,
+   "share": 0.01828,
+   "dp_per_work": 1036.0,
+   "recent_share": 0.01828,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.01828
+   ]
+  },
+  {
+   "key": "幼馴染",
+   "count": 8,
+   "dp": 3094,
+   "share": 0.0182,
+   "dp_per_work": 386.8,
+   "recent_share": 0.0182,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.0182
+   ]
+  },
+  {
+   "key": "両片思い",
+   "count": 7,
+   "dp": 3020,
+   "share": 0.01777,
+   "dp_per_work": 431.4,
+   "recent_share": 0.01777,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.01777
+   ]
+  },
+  {
+   "key": "公爵令嬢",
+   "count": 6,
+   "dp": 2962,
+   "share": 0.01742,
+   "dp_per_work": 493.7,
+   "recent_share": 0.01742,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.01742
+   ]
+  }
+ ],
+ "rising_keywords": [],
+ "saturating_keywords": [],
+ "cooling_keywords": [],
+ "rising_pairs": [],
+ "top_pairs": [
+  {
+   "key": "ざまぁ×婚約破棄",
+   "count": 46,
+   "dp": 23828,
+   "share": 0.14017,
+   "dp_per_work": 518.0,
+   "recent_share": 0.14017,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.14017
+   ]
+  },
+  {
+   "key": "AI直接使用×ざまぁ",
+   "count": 44,
+   "dp": 21154,
+   "share": 0.12444,
+   "dp_per_work": 480.8,
+   "recent_share": 0.12444,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.12444
+   ]
+  },
+  {
+   "key": "ざまぁ×西洋",
+   "count": 46,
+   "dp": 20182,
+   "share": 0.11872,
+   "dp_per_work": 438.7,
+   "recent_share": 0.11872,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.11872
+   ]
+  },
+  {
+   "key": "ざまぁ×異世界転生",
+   "count": 18,
+   "dp": 15196,
+   "share": 0.08939,
+   "dp_per_work": 844.2,
+   "recent_share": 0.08939,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.08939
+   ]
+  },
+  {
+   "key": "ざまぁ×自業自得",
+   "count": 24,
+   "dp": 13796,
+   "share": 0.08116,
+   "dp_per_work": 574.8,
+   "recent_share": 0.08116,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.08116
+   ]
+  },
+  {
+   "key": "中世×西洋",
+   "count": 33,
+   "dp": 13488,
+   "share": 0.07935,
+   "dp_per_work": 408.7,
+   "recent_share": 0.07935,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.07935
+   ]
+  },
+  {
+   "key": "ざまぁ×家族",
+   "count": 7,
+   "dp": 13172,
+   "share": 0.07749,
+   "dp_per_work": 1881.7,
+   "recent_share": 0.07749,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.07749
+   ]
+  },
+  {
+   "key": "ざまぁ×ざまあ",
+   "count": 13,
+   "dp": 12208,
+   "share": 0.07182,
+   "dp_per_work": 939.1,
+   "recent_share": 0.07182,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.07182
+   ]
+  },
+  {
+   "key": "ざまぁ×中世",
+   "count": 16,
+   "dp": 11202,
+   "share": 0.0659,
+   "dp_per_work": 700.1,
+   "recent_share": 0.0659,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.0659
+   ]
+  },
+  {
+   "key": "ざまぁ×溺愛",
+   "count": 32,
+   "dp": 10868,
+   "share": 0.06393,
+   "dp_per_work": 339.6,
+   "recent_share": 0.06393,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.06393
+   ]
+  },
+  {
+   "key": "婚約破棄×西洋",
+   "count": 24,
+   "dp": 10498,
+   "share": 0.06176,
+   "dp_per_work": 437.4,
+   "recent_share": 0.06176,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.06176
+   ]
+  },
+  {
+   "key": "ざまぁ×令嬢",
+   "count": 11,
+   "dp": 10112,
+   "share": 0.05949,
+   "dp_per_work": 919.3,
+   "recent_share": 0.05949,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.05949
+   ]
+  },
+  {
+   "key": "AI直接使用×西洋",
+   "count": 25,
+   "dp": 9886,
+   "share": 0.05816,
+   "dp_per_work": 395.4,
+   "recent_share": 0.05816,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.05816
+   ]
+  },
+  {
+   "key": "AI直接使用×婚約破棄",
+   "count": 20,
+   "dp": 9542,
+   "share": 0.05613,
+   "dp_per_work": 477.1,
+   "recent_share": 0.05613,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.05613
+   ]
+  },
+  {
+   "key": "ざまぁ×因果応報",
+   "count": 14,
+   "dp": 9348,
+   "share": 0.05499,
+   "dp_per_work": 667.7,
+   "recent_share": 0.05499,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.05499
+   ]
+  },
+  {
+   "key": "ざまぁ×悪役令嬢",
+   "count": 9,
+   "dp": 9268,
+   "share": 0.05452,
+   "dp_per_work": 1029.8,
+   "recent_share": 0.05452,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.05452
+   ]
+  },
+  {
+   "key": "溺愛×西洋",
+   "count": 23,
+   "dp": 8612,
+   "share": 0.05066,
+   "dp_per_work": 374.4,
+   "recent_share": 0.05066,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.05066
+   ]
+  },
+  {
+   "key": "ざまぁ×勘違い",
+   "count": 9,
+   "dp": 8300,
+   "share": 0.04883,
+   "dp_per_work": 922.2,
+   "recent_share": 0.04883,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.04883
+   ]
+  },
+  {
+   "key": "異世界転生×西洋",
+   "count": 20,
+   "dp": 8070,
+   "share": 0.04747,
+   "dp_per_work": 403.5,
+   "recent_share": 0.04747,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.04747
+   ]
+  },
+  {
+   "key": "ざまぁ×冤罪",
+   "count": 7,
+   "dp": 7582,
+   "share": 0.0446,
+   "dp_per_work": 1083.1,
+   "recent_share": 0.0446,
+   "base_share": null,
+   "change": null,
+   "signal": "unknown",
+   "spark": [
+    0.0446
+   ]
+  }
+ ],
+ "novels": [
+  {
+   "ncode": "N1765ND",
+   "title": "そんな事実はありません～5年前に私を身代わりにした令嬢が戻って来たのですが、家族の様子が……おかしい？",
+   "writer": "枝豆ずんだ",
+   "genre": 201,
+   "genre_name": "ハイファンタジー",
+   "rank": 1,
+   "prev_rank": null,
+   "daily_point": 9106,
+   "weekly_point": 38854,
+   "global_point": 39634,
+   "accel": null,
+   "fav": 7694,
+   "fav_delta": null,
+   "length": 35230,
+   "episodes": 13,
+   "age_days": 6,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "成りすまし",
+    "本物",
+    "貴族令嬢",
+    "ざまぁ",
+    "家族"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    1
+   ]
+  },
+  {
+   "ncode": "N7893MV",
+   "title": "あなたがその女性を選んだ結果",
+   "writer": "紫乃月　聖巴",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 2,
+   "prev_rank": null,
+   "daily_point": 5568,
+   "weekly_point": 8596,
+   "global_point": 9816,
+   "accel": null,
+   "fav": 226,
+   "fav_delta": null,
+   "length": 8780,
+   "episodes": 1,
+   "age_days": 4,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "異世界転生",
+    "ざまぁ",
+    "ざまあ",
+    "令嬢",
+    "自業自得"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    2
+   ]
+  },
+  {
+   "ncode": "N3131ND",
+   "title": "悪役令嬢エミリア・ロサンテイヌは、この世に存在いたしません。",
+   "writer": "ばぅ @ブシロード3作品受賞感謝",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 3,
+   "prev_rank": null,
+   "daily_point": 5516,
+   "weekly_point": 15444,
+   "global_point": 16198,
+   "accel": null,
+   "fav": 366,
+   "fav_delta": null,
+   "length": 10713,
+   "episodes": 1,
+   "age_days": 4,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "年の差",
+    "悪役令嬢",
+    "ざまぁ",
+    "倒叙ミステリ風",
+    "勘違い",
+    "王弟",
+    "求婚"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    3
+   ]
+  },
+  {
+   "ncode": "N8845NC",
+   "title": " 「じゃあ、護衛をまいたらどうなるか身をもって知ってもらっちゃおうね」",
+   "writer": "イチイ アキラ",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 4,
+   "prev_rank": null,
+   "daily_point": 5352,
+   "weekly_point": 10390,
+   "global_point": 11096,
+   "accel": null,
+   "fav": 668,
+   "fav_delta": null,
+   "length": 18462,
+   "episodes": 3,
+   "age_days": 8,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "政略結婚",
+    "跡取り",
+    "ざまぁ"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    4
+   ]
+  },
+  {
+   "ncode": "N4113ND",
+   "title": "真ん中令嬢は吹っ切れた",
+   "writer": "みなと",
+   "genre": 302,
+   "genre_name": "ヒューマンドラマ",
+   "rank": 5,
+   "prev_rank": null,
+   "daily_point": 4646,
+   "weekly_point": 5758,
+   "global_point": 6708,
+   "accel": null,
+   "fav": 130,
+   "fav_delta": null,
+   "length": 5156,
+   "episodes": 1,
+   "age_days": 2,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "覚醒",
+    "ざまぁ",
+    "姉妹を捨てる",
+    "家族もいらん",
+    "スカッと"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    5
+   ]
+  },
+  {
+   "ncode": "N2080ND",
+   "title": "地味に暮らしたいのに聖女候補様に不正を告発されました。はいじゃあ、正式な調査をお願いします。",
+   "writer": "kei",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 6,
+   "prev_rank": null,
+   "daily_point": 3918,
+   "weekly_point": 8814,
+   "global_point": 9384,
+   "accel": null,
+   "fav": 208,
+   "fav_delta": null,
+   "length": 6218,
+   "episodes": 1,
+   "age_days": 5,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "異世界転生",
+    "学園",
+    "ざまぁ",
+    "貴族令嬢",
+    "王子",
+    "聖女",
+    "断罪",
+    "冤罪"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    6
+   ]
+  },
+  {
+   "ncode": "N2100ND",
+   "title": "とある侯爵家の嫁取り事情",
+   "writer": "立花 みどり",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 7,
+   "prev_rank": null,
+   "daily_point": 3406,
+   "weekly_point": 15528,
+   "global_point": 15972,
+   "accel": null,
+   "fav": 935,
+   "fav_delta": null,
+   "length": 19748,
+   "episodes": 6,
+   "age_days": 5,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "西洋",
+    "すれ違い",
+    "シークレットベビー",
+    "騎士"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    7
+   ]
+  },
+  {
+   "ncode": "N3209JH",
+   "title": "あなたと手を繋いで",
+   "writer": "三香",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 8,
+   "prev_rank": null,
+   "daily_point": 3270,
+   "weekly_point": 3270,
+   "global_point": 3760,
+   "accel": null,
+   "fav": 131,
+   "fav_delta": null,
+   "length": 10778,
+   "episodes": 1,
+   "age_days": 1,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "双子は仲良し",
+    "猫",
+    "溺愛",
+    "激重",
+    "異界の市"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    8
+   ]
+  },
+  {
+   "ncode": "N4912NC",
+   "title": "幼い子どもたちは見た！――六歳の双子がおままごとで無邪気に暴いたのは、王太子の浮気でした。",
+   "writer": "いか墨ドルチェ",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 9,
+   "prev_rank": null,
+   "daily_point": 3226,
+   "weekly_point": 9360,
+   "global_point": 9906,
+   "accel": null,
+   "fav": 263,
+   "fav_delta": null,
+   "length": 9325,
+   "episodes": 1,
+   "age_days": 8,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "ギャグ",
+    "婚約破棄",
+    "ざまぁ"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    9
+   ]
+  },
+  {
+   "ncode": "N2421NB",
+   "title": "【完結】八歳の誕生日に、没落した十五年後のわたくしと出会いました",
+   "writer": "円夢",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 10,
+   "prev_rank": null,
+   "daily_point": 2880,
+   "weekly_point": 4660,
+   "global_point": 5230,
+   "accel": null,
+   "fav": 288,
+   "fav_delta": null,
+   "length": 27676,
+   "episodes": 7,
+   "age_days": 4,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "冬童話2027",
+    "タイムトラベル",
+    "逆行",
+    "やり直し",
+    "没落令嬢",
+    "冤罪",
+    "謎解き"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    10
+   ]
+  },
+  {
+   "ncode": "N2358ND",
+   "title": "悪役令息の継母に転生しました。十年後に親子そろって破滅するので、まず屋敷に「保健室」を作ります",
+   "writer": "える・あーる",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 11,
+   "prev_rank": null,
+   "daily_point": 2858,
+   "weekly_point": 8036,
+   "global_point": 8402,
+   "accel": null,
+   "fav": 265,
+   "fav_delta": null,
+   "length": 20387,
+   "episodes": 1,
+   "age_days": 5,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "異世界転生",
+    "悪役令息",
+    "継母",
+    "破滅回避",
+    "チートなし",
+    "職業もの",
+    "保健室",
+    "養護教諭",
+    "家族愛",
+    "凡人枠"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    11
+   ]
+  },
+  {
+   "ncode": "N3952NB",
+   "title": "完璧な涙　～１５年間演じた末に～",
+   "writer": "マンムート",
+   "genre": 302,
+   "genre_name": "ヒューマンドラマ",
+   "rank": 12,
+   "prev_rank": null,
+   "daily_point": 2830,
+   "weekly_point": 6240,
+   "global_point": 6560,
+   "accel": null,
+   "fav": 92,
+   "fav_delta": null,
+   "length": 1903,
+   "episodes": 1,
+   "age_days": 4,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "浮気夫",
+    "愛人",
+    "真実の愛",
+    "ファンタジー女性",
+    "芝居"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    12
+   ]
+  },
+  {
+   "ncode": "N3516ND",
+   "title": "【連載版あり】ええ、偽物です。それが何か？",
+   "writer": "入多麗夜",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 13,
+   "prev_rank": null,
+   "daily_point": 2490,
+   "weekly_point": 5656,
+   "global_point": 6006,
+   "accel": null,
+   "fav": 119,
+   "fav_delta": null,
+   "length": 8338,
+   "episodes": 1,
+   "age_days": 4,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "西洋",
+    "中世",
+    "身分差",
+    "婚約破棄",
+    "ざまぁ",
+    "ざまあ",
+    "身代わり",
+    "偽物の令嬢",
+    "身分詐称",
+    "貴族"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    13
+   ]
+  },
+  {
+   "ncode": "N6117NC",
+   "title": "逃げろエリザベート　～国王陛下は、死んだ公爵令嬢を探している～",
+   "writer": "関",
+   "genre": 201,
+   "genre_name": "ハイファンタジー",
+   "rank": 14,
+   "prev_rank": null,
+   "daily_point": 2322,
+   "weekly_point": 20484,
+   "global_point": 20870,
+   "accel": null,
+   "fav": 1068,
+   "fav_delta": null,
+   "length": 22774,
+   "episodes": 6,
+   "age_days": 10,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "転生",
+    "ざまぁ",
+    "悪女",
+    "執着",
+    "因果応報",
+    "複数視点",
+    "群像劇"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    14
+   ]
+  },
+  {
+   "ncode": "N4478NC",
+   "title": "「君を愛することはない」と言われるドアマットヒロインの座を奪われました",
+   "writer": "lukecat",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 15,
+   "prev_rank": null,
+   "daily_point": 2194,
+   "weekly_point": 21132,
+   "global_point": 22594,
+   "accel": null,
+   "fav": 668,
+   "fav_delta": null,
+   "length": 10611,
+   "episodes": 1,
+   "age_days": 12,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "異世界転生",
+    "西洋"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    15
+   ]
+  },
+  {
+   "ncode": "N4148ND",
+   "title": "「誰もお前の言うことなど信じない」と、浮気を見られた夫は言った",
+   "writer": "桜野結",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 16,
+   "prev_rank": null,
+   "daily_point": 1868,
+   "weekly_point": 3134,
+   "global_point": 3624,
+   "accel": null,
+   "fav": 69,
+   "fav_delta": null,
+   "length": 4133,
+   "episodes": 1,
+   "age_days": 4,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "西洋",
+    "悲恋"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    16
+   ]
+  },
+  {
+   "ncode": "N5277ND",
+   "title": "お節介な伯爵夫人は運がいい",
+   "writer": "三輪　有利佳　　(旧　美輪 伊織)",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 17,
+   "prev_rank": null,
+   "daily_point": 1774,
+   "weekly_point": 3062,
+   "global_point": 3236,
+   "accel": null,
+   "fav": 264,
+   "fav_delta": null,
+   "length": 33769,
+   "episodes": 6,
+   "age_days": 3,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "西洋",
+    "お節介な妻",
+    "夫の浮気",
+    "それでも明日は来る"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    17
+   ]
+  },
+  {
+   "ncode": "N9911NC",
+   "title": "父親面されても正直ムカつく",
+   "writer": "高月水都",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 18,
+   "prev_rank": null,
+   "daily_point": 1772,
+   "weekly_point": 3994,
+   "global_point": 4282,
+   "accel": null,
+   "fav": 65,
+   "fav_delta": null,
+   "length": 4028,
+   "episodes": 1,
+   "age_days": 3,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "異世界転移",
+    "隔世遺伝",
+    "虐待",
+    "メイドが転移者",
+    "聖女"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    18
+   ]
+  },
+  {
+   "ncode": "N5452NC",
+   "title": "病弱設定の義妹が「おねぇさまばっかりズルい！」と喚くので、全部くれてやった【連載版】",
+   "writer": "笛路　@書籍・コミカライズ進行中",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 19,
+   "prev_rank": null,
+   "daily_point": 1692,
+   "weekly_point": 7926,
+   "global_point": 13126,
+   "accel": null,
+   "fav": 2703,
+   "fav_delta": null,
+   "length": 58847,
+   "episodes": 31,
+   "age_days": 11,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "悪役令嬢",
+    "病弱設定",
+    "義妹",
+    "ざまぁ",
+    "変態王子",
+    "魔法適性",
+    "変態適性",
+    "ジレジレ",
+    "純愛",
+    "初恋"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    19
+   ]
+  },
+  {
+   "ncode": "N2227ND",
+   "title": "この小娘を虐げるやつは許さん",
+   "writer": "Vou",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 20,
+   "prev_rank": null,
+   "daily_point": 1650,
+   "weekly_point": 2498,
+   "global_point": 3014,
+   "accel": null,
+   "fav": 91,
+   "fav_delta": null,
+   "length": 8461,
+   "episodes": 1,
+   "age_days": 3,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "人外",
+    "西洋",
+    "中世",
+    "魔法",
+    "ぬいぐるみ",
+    "魔獣",
+    "伯爵令嬢",
+    "幼馴染",
+    "ざまぁ",
+    "因果応報"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    20
+   ]
+  },
+  {
+   "ncode": "N4168MY",
+   "title": "優秀な悪役令嬢にはなれなくて",
+   "writer": "猫宮蒼",
+   "genre": 9999,
+   "genre_name": "その他",
+   "rank": 21,
+   "prev_rank": null,
+   "daily_point": 1650,
+   "weekly_point": 3614,
+   "global_point": 3764,
+   "accel": null,
+   "fav": 60,
+   "fav_delta": null,
+   "length": 12033,
+   "episodes": 1,
+   "age_days": 2,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "異世界転生",
+    "ゆるふわ設定",
+    "断罪回避失敗",
+    "ファイナルアタック",
+    "性転換要素"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    21
+   ]
+  },
+  {
+   "ncode": "N4400ND",
+   "title": "冷遇予定の妻なので領地を掌握してみました。最愛の番なんて言われても知りません。",
+   "writer": "マチバリ",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 22,
+   "prev_rank": null,
+   "daily_point": 1618,
+   "weekly_point": 3468,
+   "global_point": 3738,
+   "accel": null,
+   "fav": 103,
+   "fav_delta": null,
+   "length": 5615,
+   "episodes": 1,
+   "age_days": 3,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "契約結婚"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    22
+   ]
+  },
+  {
+   "ncode": "N5035ND",
+   "title": "【続編】「僕が贈った物を返せ」と元婚約者が言うので、お返ししました。いただいたのは「今度」だけでしたので",
+   "writer": "真神 慧",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 23,
+   "prev_rank": null,
+   "daily_point": 1602,
+   "weekly_point": 3382,
+   "global_point": 3554,
+   "accel": null,
+   "fav": 80,
+   "fav_delta": null,
+   "length": 6588,
+   "episodes": 1,
+   "age_days": 3,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "AI直接使用",
+    "続編",
+    "婚約破棄",
+    "ざまぁ",
+    "令嬢",
+    "贈り物",
+    "細工師"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    23
+   ]
+  },
+  {
+   "ncode": "N2781NB",
+   "title": "ヒロインが攻略対象じゃない私の婚約者に近づいてきます",
+   "writer": "あらいサラ",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 24,
+   "prev_rank": null,
+   "daily_point": 1564,
+   "weekly_point": 9236,
+   "global_point": 10450,
+   "accel": null,
+   "fav": 2565,
+   "fav_delta": null,
+   "length": 41609,
+   "episodes": 29,
+   "age_days": 15,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "異世界転生",
+    "乙女ゲーム",
+    "悪役令嬢",
+    "恋愛部門異世界",
+    "ヒロイン",
+    "溺愛",
+    "攻略対象外",
+    "婚約者",
+    "身長差",
+    "ちょっとだけ"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    24
+   ]
+  },
+  {
+   "ncode": "N5378ND",
+   "title": "平民に腰抜け呼ばわりされた辺境伯令息がその処理を終えるまで",
+   "writer": "と。/橘叶和",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 25,
+   "prev_rank": null,
+   "daily_point": 1562,
+   "weekly_point": 2584,
+   "global_point": 2892,
+   "accel": null,
+   "fav": 145,
+   "fav_delta": null,
+   "length": 11013,
+   "episodes": 5,
+   "age_days": 2,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "貴族",
+    "平民",
+    "王女",
+    "慈悲",
+    "婚約者"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    25
+   ]
+  },
+  {
+   "ncode": "N7475NB",
+   "title": "全ルートで主人公に倒される悪役貴族に転生した俺、前世で攻略wikiに書いた自分の弱点を全部潰していたら、原作開始前に最強になっていた",
+   "writer": "みれいぬ",
+   "genre": 201,
+   "genre_name": "ハイファンタジー",
+   "rank": 26,
+   "prev_rank": null,
+   "daily_point": 1388,
+   "weekly_point": 9258,
+   "global_point": 14492,
+   "accel": null,
+   "fav": 3655,
+   "fav_delta": null,
+   "length": 99772,
+   "episodes": 37,
+   "age_days": 16,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "AI直接使用",
+    "異世界転生",
+    "悪役貴族",
+    "ゲーム世界",
+    "原作知識",
+    "破滅回避",
+    "攻略wiki",
+    "成り上がり",
+    "ざまぁ",
+    "隠しダンジョン"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    26
+   ]
+  },
+  {
+   "ncode": "N7333LB",
+   "title": "子供なので、なんにもしません",
+   "writer": "あんど　もあ",
+   "genre": 302,
+   "genre_name": "ヒューマンドラマ",
+   "rank": 27,
+   "prev_rank": null,
+   "daily_point": 1346,
+   "weekly_point": 32614,
+   "global_point": 32812,
+   "accel": null,
+   "fav": 715,
+   "fav_delta": null,
+   "length": 5948,
+   "episodes": 1,
+   "age_days": 6,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "冷遇",
+    "虐待",
+    "後妻",
+    "異母姉"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    27
+   ]
+  },
+  {
+   "ncode": "N3629MZ",
+   "title": "生活魔法しか使えない辺境貴族の末っ子、前世の職業病で安全対策をしすぎて領地が最強の要塞都市になる",
+   "writer": "Ruka",
+   "genre": 201,
+   "genre_name": "ハイファンタジー",
+   "rank": 28,
+   "prev_rank": null,
+   "daily_point": 1332,
+   "weekly_point": 18086,
+   "global_point": 47934,
+   "accel": null,
+   "fav": 11907,
+   "fav_delta": null,
+   "length": 106335,
+   "episodes": 44,
+   "age_days": 41,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "AI直接使用",
+    "異世界転生",
+    "内政",
+    "領地経営",
+    "生活魔法",
+    "勘違い",
+    "成り上がり"
+   ],
+   "tags": [],
+   "trace": [
+    28
+   ]
+  },
+  {
+   "ncode": "N4911ND",
+   "title": "優雅な幽閉生活",
+   "writer": "高月水都",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 29,
+   "prev_rank": null,
+   "daily_point": 1316,
+   "weekly_point": 1316,
+   "global_point": 1800,
+   "accel": null,
+   "fav": 25,
+   "fav_delta": null,
+   "length": 3074,
+   "episodes": 1,
+   "age_days": 1,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "婚約破棄",
+    "幽閉",
+    "看守",
+    "一日三食"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    29
+   ]
+  },
+  {
+   "ncode": "N3512ND",
+   "title": "「彼女は放っておけないんだ」と婚約者が言うので、 彼女のご両親に育児放棄の疑いがあると報告しました",
+   "writer": "えんどう豆",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 30,
+   "prev_rank": null,
+   "daily_point": 1300,
+   "weekly_point": 2256,
+   "global_point": 2618,
+   "accel": null,
+   "fav": 62,
+   "fav_delta": null,
+   "length": 6734,
+   "episodes": 1,
+   "age_days": 4,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "AI直接使用",
+    "ギャグ",
+    "中世",
+    "ざまぁ"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    30
+   ]
+  },
+  {
+   "ncode": "N1616ND",
+   "title": "三十年、魔物の来なかった国境から「無駄飯食い」の小隊が引き揚げた日",
+   "writer": "SYO",
+   "genre": 201,
+   "genre_name": "ハイファンタジー",
+   "rank": 31,
+   "prev_rank": null,
+   "daily_point": 1290,
+   "weekly_point": 10836,
+   "global_point": 10966,
+   "accel": null,
+   "fav": 281,
+   "fav_delta": null,
+   "length": 7983,
+   "episodes": 1,
+   "age_days": 6,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "AI直接使用",
+    "中世",
+    "追放",
+    "ざまぁ",
+    "後悔",
+    "もう遅い",
+    "自業自得",
+    "老兵",
+    "国境",
+    "短編"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    31
+   ]
+  },
+  {
+   "ncode": "N1305ND",
+   "title": "今度は君を守るから",
+   "writer": "高瀬あずみ",
+   "genre": 302,
+   "genre_name": "ヒューマンドラマ",
+   "rank": 32,
+   "prev_rank": null,
+   "daily_point": 1266,
+   "weekly_point": 7552,
+   "global_point": 7630,
+   "accel": null,
+   "fav": 272,
+   "fav_delta": null,
+   "length": 6112,
+   "episodes": 1,
+   "age_days": 5,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "猫",
+    "現地転生",
+    "雪"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    32
+   ]
+  },
+  {
+   "ncode": "N8352NC",
+   "title": "妹が泣けば私が悪者になるので、もう二人では会いません――嘘がばれて縁談を断られても、取りなしはお断りです",
+   "writer": "黒咲かぐら",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 33,
+   "prev_rank": null,
+   "daily_point": 1228,
+   "weekly_point": 4494,
+   "global_point": 4718,
+   "accel": null,
+   "fav": 435,
+   "fav_delta": null,
+   "length": 44466,
+   "episodes": 28,
+   "age_days": 8,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "AI直接使用",
+    "西洋",
+    "姉妹格差",
+    "ざまぁ",
+    "公爵令息",
+    "溺愛",
+    "貴族",
+    "家族",
+    "嘘",
+    "自立"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    33
+   ]
+  },
+  {
+   "ncode": "N8132NC",
+   "title": "「母親になろうとしなくていい」と旦那様がおっしゃるので、坊ちゃまの子分になりました　〜六歳になった親分は、子分をいじめる大人を許さないそうです〜",
+   "writer": "SYO",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 34,
+   "prev_rank": null,
+   "daily_point": 1226,
+   "weekly_point": 21646,
+   "global_point": 22852,
+   "accel": null,
+   "fav": 802,
+   "fav_delta": null,
+   "length": 9942,
+   "episodes": 1,
+   "age_days": 9,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "AI直接使用",
+    "西洋",
+    "貴族",
+    "後妻",
+    "継母",
+    "政略結婚",
+    "幼児",
+    "ざまぁ",
+    "子分",
+    "家族"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    34
+   ]
+  },
+  {
+   "ncode": "N2506MP",
+   "title": "他人の知りたいことだけわかる俺が、中二病をこじらせてバーを開いたら裏社会のフィクサー扱いされた件",
+   "writer": "青雲東雲",
+   "genre": 202,
+   "genre_name": "ローファンタジー",
+   "rank": 35,
+   "prev_rank": null,
+   "daily_point": 1218,
+   "weekly_point": 13758,
+   "global_point": 29222,
+   "accel": null,
+   "fav": 7132,
+   "fav_delta": null,
+   "length": 215584,
+   "episodes": 57,
+   "age_days": 128,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "ギャグ",
+    "ダーク",
+    "和風",
+    "現代",
+    "職業もの",
+    "チート",
+    "超能力",
+    "ハードボイルド",
+    "裏社会",
+    "銃"
+   ],
+   "tags": [],
+   "trace": [
+    35
+   ]
+  },
+  {
+   "ncode": "N5933MV",
+   "title": "家族に内緒でダンジョンに潜っていたら、いつの間にかCランク探索者になっていた件",
+   "writer": "バモス",
+   "genre": 201,
+   "genre_name": "ハイファンタジー",
+   "rank": 36,
+   "prev_rank": null,
+   "daily_point": 1138,
+   "weekly_point": 3252,
+   "global_point": 3588,
+   "accel": null,
+   "fav": 1054,
+   "fav_delta": null,
+   "length": 281521,
+   "episodes": 75,
+   "age_days": 76,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "AI直接使用",
+    "AI本文利用",
+    "ダンジョン",
+    "主人公最後",
+    "冒険",
+    "無自覚",
+    "現代日本",
+    "配信"
+   ],
+   "tags": [],
+   "trace": [
+    36
+   ]
+  },
+  {
+   "ncode": "N0387NB",
+   "title": "【完結】「お前には思いやりがない」と娘の前で責め続けた夫と離縁しましたが、数か月後、痩せ細った娘が私の前に現れました",
+   "writer": "木風",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 37,
+   "prev_rank": null,
+   "daily_point": 1126,
+   "weekly_point": 1828,
+   "global_point": 1984,
+   "accel": null,
+   "fav": 95,
+   "fav_delta": null,
+   "length": 6048,
+   "episodes": 3,
+   "age_days": 2,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "ざまぁ",
+    "モラハラ夫",
+    "離縁",
+    "母娘の絆",
+    "騎士団長"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    37
+   ]
+  },
+  {
+   "ncode": "N3222MZ",
+   "title": "逸般の誤家庭 ～家族全員有名人の俺、自分だけ平凡だと思ってたら大学で『お前が一番おかしい』と言われた件～",
+   "writer": "深夜三時",
+   "genre": 102,
+   "genre_name": "現実世界〔恋愛〕",
+   "rank": 38,
+   "prev_rank": null,
+   "daily_point": 1108,
+   "weekly_point": 8748,
+   "global_point": 13556,
+   "accel": null,
+   "fav": 3411,
+   "fav_delta": null,
+   "length": 79291,
+   "episodes": 29,
+   "age_days": 15,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "AI直接使用",
+    "学園",
+    "現代",
+    "青春",
+    "幼なじみ",
+    "大学生"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    38
+   ]
+  },
+  {
+   "ncode": "N2800ND",
+   "title": "尽くさせて結婚してくれないあなたの幼馴染みは、優先するだけ無駄なのでは？",
+   "writer": "ぽんぽこ狸",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 39,
+   "prev_rank": null,
+   "daily_point": 1096,
+   "weekly_point": 8698,
+   "global_point": 8828,
+   "accel": null,
+   "fav": 203,
+   "fav_delta": null,
+   "length": 9644,
+   "episodes": 1,
+   "age_days": 5,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "婚約破棄",
+    "溺愛",
+    "ざまぁ?",
+    "公爵令嬢",
+    "幼馴染み",
+    "年の差",
+    "家族"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    39
+   ]
+  },
+  {
+   "ncode": "N6297NC",
+   "title": "よくある異世界転生じゃなかったけれど、",
+   "writer": "五月ゆき",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 40,
+   "prev_rank": null,
+   "daily_point": 1090,
+   "weekly_point": 21880,
+   "global_point": 37572,
+   "accel": null,
+   "fav": 1594,
+   "fav_delta": null,
+   "length": 22682,
+   "episodes": 1,
+   "age_days": 10,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "異世界転生"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    40
+   ]
+  },
+  {
+   "ncode": "N8227NB",
+   "title": "「ハッピーエンド」のその先は",
+   "writer": "高瀬船",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 41,
+   "prev_rank": null,
+   "daily_point": 1036,
+   "weekly_point": 7008,
+   "global_point": 9252,
+   "accel": null,
+   "fav": 2684,
+   "fav_delta": null,
+   "length": 59922,
+   "episodes": 18,
+   "age_days": 18,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "恋愛部門異世界",
+    "婚約破棄",
+    "魔法がある世界",
+    "後悔",
+    "ざまぁ要素あり"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    41
+   ]
+  },
+  {
+   "ncode": "N3893NC",
+   "title": "八歳の王太子殿下が婚約破棄の台本を読めずにいるので、ふりがなを振って差し上げました",
+   "writer": "rena",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 42,
+   "prev_rank": null,
+   "daily_point": 1034,
+   "weekly_point": 27048,
+   "global_point": 34914,
+   "accel": null,
+   "fav": 1302,
+   "fav_delta": null,
+   "length": 7553,
+   "episodes": 1,
+   "age_days": 13,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "婚約破棄",
+    "婚約解消",
+    "ざまぁ",
+    "自業自得",
+    "冤罪",
+    "王太子",
+    "年の差"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    42
+   ]
+  },
+  {
+   "ncode": "N0051ND",
+   "title": "悪役令嬢に転生したことを思い出したのは処刑台の上でした。「最後に申し開きはあるか？」「あります！！」",
+   "writer": "豆柴の旅々",
+   "genre": 201,
+   "genre_name": "ハイファンタジー",
+   "rank": 43,
+   "prev_rank": null,
+   "daily_point": 1032,
+   "weekly_point": 2170,
+   "global_point": 2402,
+   "accel": null,
+   "fav": 73,
+   "fav_delta": null,
+   "length": 9235,
+   "episodes": 1,
+   "age_days": 6,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "AI直接使用",
+    "異世界転生",
+    "乙女ゲーム",
+    "悪役令嬢",
+    "婚約破棄",
+    "ざまぁ",
+    "因果応報",
+    "冤罪",
+    "処刑直前",
+    "前世の記憶"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    43
+   ]
+  },
+  {
+   "ncode": "N4711NB",
+   "title": "婚約者の母の失礼な言葉を三年間言い換えてきましたが、婚約破棄されたので、これからは王妃様にそのまま届きます",
+   "writer": "真神 慧",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 44,
+   "prev_rank": null,
+   "daily_point": 1026,
+   "weekly_point": 1242,
+   "global_point": 1474,
+   "accel": null,
+   "fav": 29,
+   "fav_delta": null,
+   "length": 6893,
+   "episodes": 1,
+   "age_days": 2,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "AI直接使用",
+    "ざまぁ",
+    "婚約破棄",
+    "身分差",
+    "通訳",
+    "王妃",
+    "後悔"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    44
+   ]
+  },
+  {
+   "ncode": "N4921NC",
+   "title": "「辺境の籠姫」と呼ばれる深窓の令嬢ですが、婚約者との距離が近いサバサバ令嬢に決闘を申し込みます！【12/16後日談追記】",
+   "writer": "冬月子＠悪役令嬢のダイエット革命２卷発売中！",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 45,
+   "prev_rank": null,
+   "daily_point": 994,
+   "weekly_point": 12968,
+   "global_point": 13094,
+   "accel": null,
+   "fav": 313,
+   "fav_delta": null,
+   "length": 13077,
+   "episodes": 1,
+   "age_days": 7,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "ざまあ",
+    "ざまぁ",
+    "婚約破棄",
+    "女騎士",
+    "自サバ女",
+    "自称",
+    "サバサバ"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    45
+   ]
+  },
+  {
+   "ncode": "N7273MZ",
+   "title": "幼馴染を優先する婚約者と別れて幸せです",
+   "writer": "満原こもじ",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 46,
+   "prev_rank": null,
+   "daily_point": 974,
+   "weekly_point": 1698,
+   "global_point": 1894,
+   "accel": null,
+   "fav": 26,
+   "fav_delta": null,
+   "length": 6809,
+   "episodes": 1,
+   "age_days": 2,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "西洋",
+    "魔女の目",
+    "限界",
+    "婚約解消",
+    "危機",
+    "すれ違い",
+    "本当の優しさ"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    46
+   ]
+  },
+  {
+   "ncode": "N3032NC",
+   "title": "召喚された少女が魔王を倒して世界を救ってから、３年の時が流れました",
+   "writer": "初音の歌",
+   "genre": 201,
+   "genre_name": "ハイファンタジー",
+   "rank": 47,
+   "prev_rank": null,
+   "daily_point": 968,
+   "weekly_point": 6130,
+   "global_point": 6226,
+   "accel": null,
+   "fav": 260,
+   "fav_delta": null,
+   "length": 14711,
+   "episodes": 1,
+   "age_days": 7,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "異世界転移",
+    "ダーク",
+    "勇者",
+    "西洋",
+    "中世",
+    "群像劇",
+    "バッドエンド",
+    "王子",
+    "異世界召喚",
+    "勇者召喚"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    47
+   ]
+  },
+  {
+   "ncode": "N7614MY",
+   "title": "納得いきませんし理不尽です！　でも、これが貴族の令嬢の生きる道！",
+   "writer": "マンムート",
+   "genre": 302,
+   "genre_name": "ヒューマンドラマ",
+   "rank": 48,
+   "prev_rank": null,
+   "daily_point": 956,
+   "weekly_point": 3956,
+   "global_point": 4030,
+   "accel": null,
+   "fav": 65,
+   "fav_delta": null,
+   "length": 4861,
+   "episodes": 1,
+   "age_days": 5,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "婚約破棄",
+    "侯爵令嬢",
+    "パン屋の娘",
+    "王太子",
+    "みんないい子",
+    "異世界恋愛",
+    "ファンタジー女性"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    48
+   ]
+  },
+  {
+   "ncode": "N3419NB",
+   "title": "行方不明になっていた公爵家の娘です",
+   "writer": "にゃみ3",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 49,
+   "prev_rank": null,
+   "daily_point": 936,
+   "weekly_point": 1756,
+   "global_point": 1912,
+   "accel": null,
+   "fav": 51,
+   "fav_delta": null,
+   "length": 21734,
+   "episodes": 1,
+   "age_days": 3,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "溺愛",
+    "一途",
+    "ざまぁ",
+    "本物の娘",
+    "偽物の娘"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    49
+   ]
+  },
+  {
+   "ncode": "N5130ND",
+   "title": "【連載版】尽くさせて結婚してくれないあなたの幼馴染みは、優先するだけ無駄なのでは？",
+   "writer": "ぽんぽこ狸",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 50,
+   "prev_rank": null,
+   "daily_point": 934,
+   "weekly_point": 3104,
+   "global_point": 3278,
+   "accel": null,
+   "fav": 748,
+   "fav_delta": null,
+   "length": 38012,
+   "episodes": 15,
+   "age_days": 3,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "婚約破棄",
+    "弟",
+    "家族",
+    "養子",
+    "ざまぁ"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    50
+   ]
+  },
+  {
+   "ncode": "N5922ND",
+   "title": "薔薇一輪の値打ち",
+   "writer": "もこもこハダカデバネズミ",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 51,
+   "prev_rank": null,
+   "daily_point": 874,
+   "weekly_point": 1434,
+   "global_point": 1626,
+   "accel": null,
+   "fav": 91,
+   "fav_delta": null,
+   "length": 32570,
+   "episodes": 4,
+   "age_days": 2,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "相思相愛",
+    "婚約破棄",
+    "お似合い"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    51
+   ]
+  },
+  {
+   "ncode": "N8792NC",
+   "title": "すべてアナタが自分で選んできたことです――婚約解消から27年",
+   "writer": "ロケマロ",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 52,
+   "prev_rank": null,
+   "daily_point": 848,
+   "weekly_point": 4136,
+   "global_point": 4276,
+   "accel": null,
+   "fav": 265,
+   "fav_delta": null,
+   "length": 24511,
+   "episodes": 3,
+   "age_days": 7,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "AI直接使用",
+    "ざまあ",
+    "ざまぁ",
+    "後悔",
+    "婚約解消",
+    "勘違い",
+    "因果応報",
+    "自業自得"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    52
+   ]
+  },
+  {
+   "ncode": "N8371NC",
+   "title": "「あなたは何でも出来るでしょ」と言われた私は、我慢するのをやめました。",
+   "writer": "kei",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 53,
+   "prev_rank": null,
+   "daily_point": 832,
+   "weekly_point": 11730,
+   "global_point": 12156,
+   "accel": null,
+   "fav": 298,
+   "fav_delta": null,
+   "length": 7239,
+   "episodes": 1,
+   "age_days": 9,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "西洋",
+    "欲しがり妹",
+    "毒親",
+    "婚約破棄",
+    "ざまぁ",
+    "因果応報",
+    "溺愛"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    53
+   ]
+  },
+  {
+   "ncode": "N1661MV",
+   "title": "毒見役に転生した私、12年間一度も毒に当たらないので、ただの食レポ係だと思われています",
+   "writer": "中原九尾",
+   "genre": 307,
+   "genre_name": "コメディー",
+   "rank": 54,
+   "prev_rank": null,
+   "daily_point": 778,
+   "weekly_point": 3190,
+   "global_point": 4308,
+   "accel": null,
+   "fav": 1027,
+   "fav_delta": null,
+   "length": 382005,
+   "episodes": 78,
+   "age_days": 75,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "AI直接使用",
+    "異世界転生",
+    "ギャグ",
+    "群像劇",
+    "グルメ",
+    "毒見役",
+    "料理",
+    "飯テロ"
+   ],
+   "tags": [],
+   "trace": [
+    54
+   ]
+  },
+  {
+   "ncode": "N9092NC",
+   "title": "「異世界から最強生物を召喚したぞ！」「にゃーん」",
+   "writer": "たぬちゃん",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 55,
+   "prev_rank": null,
+   "daily_point": 776,
+   "weekly_point": 776,
+   "global_point": 1066,
+   "accel": null,
+   "fav": 33,
+   "fav_delta": null,
+   "length": 6058,
+   "episodes": 1,
+   "age_days": 1,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "令嬢",
+    "ギャグ",
+    "初恋",
+    "溺愛",
+    "お見合い",
+    "猫",
+    "神官",
+    "短編",
+    "完結済"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    55
+   ]
+  },
+  {
+   "ncode": "N2705ND",
+   "title": "「光らない治癒魔法など恥だ」と言われたので、王宮の腰と肩と靴擦れを治すのはやめました　〜大聖女の妹が代わりに光らせた結果、陛下がソファで板になっています〜",
+   "writer": "SYO",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 56,
+   "prev_rank": null,
+   "daily_point": 772,
+   "weekly_point": 3982,
+   "global_point": 4082,
+   "accel": null,
+   "fav": 107,
+   "fav_delta": null,
+   "length": 11456,
+   "episodes": 1,
+   "age_days": 5,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "AI直接使用",
+    "西洋",
+    "貴族",
+    "令嬢",
+    "婚約破棄",
+    "ざまぁ",
+    "自業自得",
+    "聖女",
+    "騎士",
+    "治癒魔法"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    56
+   ]
+  },
+  {
+   "ncode": "N1697ND",
+   "title": "初恋の幼なじみだなんて知らない",
+   "writer": "木蓮",
+   "genre": 302,
+   "genre_name": "ヒューマンドラマ",
+   "rank": 57,
+   "prev_rank": null,
+   "daily_point": 768,
+   "weekly_point": 6774,
+   "global_point": 6820,
+   "accel": null,
+   "fav": 138,
+   "fav_delta": null,
+   "length": 10235,
+   "episodes": 1,
+   "age_days": 6,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "幼なじみ",
+    "こじらせ",
+    "微ざまあ",
+    "自業自得",
+    "勘違い男"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    57
+   ]
+  },
+  {
+   "ncode": "N6346NC",
+   "title": "【連載版】婚約破棄を告げられて帰宅したら、家族全員が迎えに来て「お礼参り」の準備を始めました【完結】",
+   "writer": "しのギドラ",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 58,
+   "prev_rank": null,
+   "daily_point": 736,
+   "weekly_point": 2106,
+   "global_point": 2394,
+   "accel": null,
+   "fav": 274,
+   "fav_delta": null,
+   "length": 26084,
+   "episodes": 10,
+   "age_days": 10,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "異世界転生",
+    "乙女ゲーム",
+    "悪役令嬢",
+    "ざまぁ・ざまあ",
+    "貴族令嬢",
+    "家族による溺愛",
+    "家族による断罪",
+    "自業自得",
+    "家族愛",
+    "婚約破棄"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    58
+   ]
+  },
+  {
+   "ncode": "N2856ND",
+   "title": "３歳の聖女です。女王きどりの高慢な公爵令嬢さんはお仕置きしてもいいですか？",
+   "writer": "有郷　葉",
+   "genre": 202,
+   "genre_name": "ローファンタジー",
+   "rank": 59,
+   "prev_rank": null,
+   "daily_point": 696,
+   "weekly_point": 2564,
+   "global_point": 2670,
+   "accel": null,
+   "fav": 58,
+   "fav_delta": null,
+   "length": 8560,
+   "episodes": 1,
+   "age_days": 5,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "異世界転生",
+    "西洋",
+    "中世",
+    "ざまぁ"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    59
+   ]
+  },
+  {
+   "ncode": "N1018NB",
+   "title": "婚約者が自身の義妹とキスをしていたので、石を一個投げてみました～まさか、それが王弟殿下の婿入りに繋がるとは思いもよりませんでした～",
+   "writer": "ジュレヌク",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 60,
+   "prev_rank": null,
+   "daily_point": 672,
+   "weekly_point": 4682,
+   "global_point": 19618,
+   "accel": null,
+   "fav": 3413,
+   "fav_delta": null,
+   "length": 94448,
+   "episodes": 37,
+   "age_days": 20,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "ギャグ",
+    "西洋",
+    "中世",
+    "ざまぁ",
+    "婿入り",
+    "王弟",
+    "女侯爵"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    60
+   ]
+  },
+  {
+   "ncode": "N3766NB",
+   "title": "退魔家をクビになった僕に、国の機関から声がかかる",
+   "writer": "よろず",
+   "genre": 202,
+   "genre_name": "ローファンタジー",
+   "rank": 61,
+   "prev_rank": null,
+   "daily_point": 664,
+   "weekly_point": 2292,
+   "global_point": 2616,
+   "accel": null,
+   "fav": 697,
+   "fav_delta": null,
+   "length": 71072,
+   "episodes": 32,
+   "age_days": 22,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "学園",
+    "ハーレム",
+    "妖怪",
+    "幽霊",
+    "異能力",
+    "AI補助利用",
+    "陰陽師"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    61
+   ]
+  },
+  {
+   "ncode": "N7624MX",
+   "title": "ある朝ステータスが見えるようになった俺、錬金術で日本のものづくりを百年進める　～秘密結社を作っただけなのに、なぜか各国政府が胃を痛めています～",
+   "writer": "なまら呑兵衛",
+   "genre": 202,
+   "genre_name": "ローファンタジー",
+   "rank": 62,
+   "prev_rank": null,
+   "daily_point": 658,
+   "weekly_point": 7304,
+   "global_point": 10296,
+   "accel": null,
+   "fav": 2702,
+   "fav_delta": null,
+   "length": 69360,
+   "episodes": 18,
+   "age_days": 14,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "現代",
+    "ステータス",
+    "錬金術",
+    "チート",
+    "技術チート",
+    "投資",
+    "起業",
+    "秘密結社",
+    "町工場",
+    "成り上がり"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    62
+   ]
+  },
+  {
+   "ncode": "N2551ND",
+   "title": "薙ぎ払え！　～箒に乗った魔女様が空から落ちてきた。望みは婚約破棄だとわたくしが答えたら～",
+   "writer": "藍銅 紅＠『お姉様はずるい』『前向き令嬢』コミカライズ連載中",
+   "genre": 201,
+   "genre_name": "ハイファンタジー",
+   "rank": 63,
+   "prev_rank": null,
+   "daily_point": 642,
+   "weekly_point": 3716,
+   "global_point": 3836,
+   "accel": null,
+   "fav": 70,
+   "fav_delta": null,
+   "length": 4402,
+   "episodes": 1,
+   "age_days": 5,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "異世界転生",
+    "西洋",
+    "魔法",
+    "侯爵令嬢",
+    "王太子",
+    "薙ぎ払え",
+    "フィン",
+    "ファンねル",
+    "腕輪",
+    "転生者は"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    63
+   ]
+  },
+  {
+   "ncode": "N9078NB",
+   "title": "【番外編追加！】「浮気相手の令嬢」として断罪されましたが、私、殿下とお話ししたことすらございません",
+   "writer": "九葉(くずは)",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 64,
+   "prev_rank": null,
+   "daily_point": 614,
+   "weekly_point": 17452,
+   "global_point": 18794,
+   "accel": null,
+   "fav": 1483,
+   "fav_delta": null,
+   "length": 38480,
+   "episodes": 13,
+   "age_days": 17,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "AI直接使用",
+    "西洋",
+    "ミステリー",
+    "ざまぁ",
+    "冤罪",
+    "婚約破棄",
+    "溺愛"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    64
+   ]
+  },
+  {
+   "ncode": "N6562NC",
+   "title": "「僕が贈った物は、あの子の前で身に着けるな」と婚約者が言うので外しました。外せたのは、婚約指輪ひとつでした",
+   "writer": "真神 慧",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 65,
+   "prev_rank": null,
+   "daily_point": 612,
+   "weekly_point": 6228,
+   "global_point": 6274,
+   "accel": null,
+   "fav": 152,
+   "fav_delta": null,
+   "length": 6962,
+   "episodes": 1,
+   "age_days": 7,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "AI直接使用",
+    "婚約破棄",
+    "ざまぁ",
+    "令嬢",
+    "婚約指輪",
+    "贈り物",
+    "細工師"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    65
+   ]
+  },
+  {
+   "ncode": "N4967ND",
+   "title": "「出来損ないの妹は目障りだ」と私を追い出した姉が、十年後、ボロボロの手で辺境の村へ迎えに来ました",
+   "writer": "SYO",
+   "genre": 302,
+   "genre_name": "ヒューマンドラマ",
+   "rank": 66,
+   "prev_rank": null,
+   "daily_point": 606,
+   "weekly_point": 1474,
+   "global_point": 1592,
+   "accel": null,
+   "fav": 31,
+   "fav_delta": null,
+   "length": 7997,
+   "episodes": 1,
+   "age_days": 3,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "AI直接使用",
+    "西洋",
+    "貴族",
+    "姉妹",
+    "姉妹愛",
+    "家族愛",
+    "誤解",
+    "感動",
+    "救済",
+    "恩返し"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    66
+   ]
+  },
+  {
+   "ncode": "N6750ND",
+   "title": "よくある王子寝取り系男爵令嬢に転生してしまったので、ざまぁ回避のため悪役令嬢に媚びを売ってみたらやりすぎた。",
+   "writer": "久里",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 67,
+   "prev_rank": null,
+   "daily_point": 598,
+   "weekly_point": 598,
+   "global_point": 692,
+   "accel": null,
+   "fav": 35,
+   "fav_delta": null,
+   "length": 10344,
+   "episodes": 1,
+   "age_days": 1,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "異世界転生",
+    "西洋",
+    "悪役令嬢"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    67
+   ]
+  },
+  {
+   "ncode": "N4233NC",
+   "title": "そちらの婚約者様を回収してください",
+   "writer": "スナハコ",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 68,
+   "prev_rank": null,
+   "daily_point": 598,
+   "weekly_point": 14716,
+   "global_point": 19794,
+   "accel": null,
+   "fav": 552,
+   "fav_delta": null,
+   "length": 6556,
+   "episodes": 1,
+   "age_days": 12,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "婚約破棄",
+    "ざまぁ",
+    "勘違い",
+    "真実の愛",
+    "王太子",
+    "男爵令嬢",
+    "公爵令嬢",
+    "学園"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    68
+   ]
+  },
+  {
+   "ncode": "N2557MY",
+   "title": "私は聖女なんかじゃありません",
+   "writer": "満原こもじ",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 69,
+   "prev_rank": null,
+   "daily_point": 574,
+   "weekly_point": 3304,
+   "global_point": 3352,
+   "accel": null,
+   "fav": 57,
+   "fav_delta": null,
+   "length": 4240,
+   "episodes": 1,
+   "age_days": 4,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "異世界恋愛",
+    "復讐",
+    "神の制約",
+    "小さな力",
+    "オレだけの聖女"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    69
+   ]
+  },
+  {
+   "ncode": "N1482MZ",
+   "title": "ハズレスキル《収集》しか持たない辺境貴族の末っ子、拾った能力を合体させたら最強への道が開けました",
+   "writer": "丸内の大",
+   "genre": 201,
+   "genre_name": "ハイファンタジー",
+   "rank": 70,
+   "prev_rank": null,
+   "daily_point": 572,
+   "weekly_point": 4204,
+   "global_point": 17404,
+   "accel": null,
+   "fav": 3973,
+   "fav_delta": null,
+   "length": 1393395,
+   "episodes": 282,
+   "age_days": 43,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "異世界転生",
+    "異世界転移",
+    "西洋",
+    "中世",
+    "ハーレム",
+    "魔法",
+    "冒険",
+    "超能力",
+    "ダンジョン",
+    "秋の文芸展2026"
+   ],
+   "tags": [],
+   "trace": [
+    70
+   ]
+  },
+  {
+   "ncode": "N9658NC",
+   "title": "「棘のない手」を持つ妹に婚約を譲りました。翌春、王宮の薔薇から香りが消えたそうです",
+   "writer": "SYO",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 71,
+   "prev_rank": null,
+   "daily_point": 568,
+   "weekly_point": 11696,
+   "global_point": 11776,
+   "accel": null,
+   "fav": 314,
+   "fav_delta": null,
+   "length": 8817,
+   "episodes": 1,
+   "age_days": 7,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "AI直接使用",
+    "西洋",
+    "婚約破棄",
+    "婚約解消",
+    "姉妹",
+    "ざまぁ",
+    "因果応報",
+    "もう遅い",
+    "後悔",
+    "職人"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    71
+   ]
+  },
+  {
+   "ncode": "N0354NB",
+   "title": "【完結】嘘告白で笑いものにされる前に、こちらから告白してやったら公爵閣下が釣れました",
+   "writer": "木風",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 72,
+   "prev_rank": null,
+   "daily_point": 568,
+   "weekly_point": 1472,
+   "global_point": 1512,
+   "accel": null,
+   "fav": 90,
+   "fav_delta": null,
+   "length": 8400,
+   "episodes": 5,
+   "age_days": 3,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "身分差",
+    "嘘告白",
+    "ざまぁ",
+    "溺愛"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    72
+   ]
+  },
+  {
+   "ncode": "N5799ND",
+   "title": "未来なんて知らない　～悪役令嬢をおりて好きに生きていたら、いつのまにか王道の王太子の溺愛ルートに入っていた件～",
+   "writer": "紺青",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 73,
+   "prev_rank": null,
+   "daily_point": 564,
+   "weekly_point": 764,
+   "global_point": 830,
+   "accel": null,
+   "fav": 68,
+   "fav_delta": null,
+   "length": 36683,
+   "episodes": 3,
+   "age_days": 2,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "異世界転生",
+    "乙女ゲーム",
+    "コミカル",
+    "ちょこっとシリアス",
+    "王太子",
+    "両片思い",
+    "ざまあ"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    73
+   ]
+  },
+  {
+   "ncode": "N4682ND",
+   "title": "超絶美人令嬢がモブ顔令息を選んだ理由",
+   "writer": "いのりん",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 74,
+   "prev_rank": null,
+   "daily_point": 548,
+   "weekly_point": 944,
+   "global_point": 1026,
+   "accel": null,
+   "fav": 17,
+   "fav_delta": null,
+   "length": 3628,
+   "episodes": 1,
+   "age_days": 3,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "一途",
+    "視点切り替え",
+    "恋愛部門異世界"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    74
+   ]
+  },
+  {
+   "ncode": "N5131ND",
+   "title": "「お前は可愛げがない」と婚約破棄されたので、殿下の代わりに書いていた手紙の引き継ぎをします　〜殿下が「趣味が悪い」と私に押しつけた髪飾りは、隣国の『氷の大公』様からの求婚の証だったそうです〜",
+   "writer": "SYO",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 75,
+   "prev_rank": null,
+   "daily_point": 536,
+   "weekly_point": 1432,
+   "global_point": 1514,
+   "accel": null,
+   "fav": 63,
+   "fav_delta": null,
+   "length": 9418,
+   "episodes": 1,
+   "age_days": 3,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "AI直接使用",
+    "西洋",
+    "異世界転生なし",
+    "婚約破棄",
+    "ざまぁ",
+    "溺愛",
+    "スパダリ",
+    "隣国の大公",
+    "文通",
+    "代筆"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    75
+   ]
+  },
+  {
+   "ncode": "N1508FD",
+   "title": "転生したけど０レベル　～チートがもらえなかったちびっ子は、それでも頑張ります～",
+   "writer": "杉田もあい",
+   "genre": 201,
+   "genre_name": "ハイファンタジー",
+   "rank": 76,
+   "prev_rank": null,
+   "daily_point": 536,
+   "weekly_point": 774,
+   "global_point": 31701,
+   "accel": null,
+   "fav": 7117,
+   "fav_delta": null,
+   "length": 2643184,
+   "episodes": 803,
+   "age_days": 2953,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "異世界転生",
+    "魔法",
+    "少年主人公",
+    "無自覚",
+    "料理",
+    "お菓子"
+   ],
+   "tags": [],
+   "trace": [
+    76
+   ]
+  },
+  {
+   "ncode": "N1786ND",
+   "title": "その言い訳は飽きたので、他のを考えていただけます？",
+   "writer": "はぐれパンダ",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 77,
+   "prev_rank": null,
+   "daily_point": 528,
+   "weekly_point": 1978,
+   "global_point": 2056,
+   "accel": null,
+   "fav": 35,
+   "fav_delta": null,
+   "length": 6827,
+   "episodes": 1,
+   "age_days": 6,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "西洋",
+    "婚約破棄"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    77
+   ]
+  },
+  {
+   "ncode": "N6195NC",
+   "title": "勇者パーティの荷物持ちですが、魔王を討伐したようなのでとっとと帰宅します",
+   "writer": "御海",
+   "genre": 201,
+   "genre_name": "ハイファンタジー",
+   "rank": 78,
+   "prev_rank": null,
+   "daily_point": 526,
+   "weekly_point": 14872,
+   "global_point": 18254,
+   "accel": null,
+   "fav": 441,
+   "fav_delta": null,
+   "length": 2451,
+   "episodes": 1,
+   "age_days": 11,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "異世界転生",
+    "ダーク",
+    "勇者",
+    "西洋",
+    "中世",
+    "冒険",
+    "ざまぁ"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    78
+   ]
+  },
+  {
+   "ncode": "N1680ND",
+   "title": "棚ぼた第三王子は聖女と結婚したくない",
+   "writer": "ひよこ１号",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 79,
+   "prev_rank": null,
+   "daily_point": 518,
+   "weekly_point": 15508,
+   "global_point": 15658,
+   "accel": null,
+   "fav": 392,
+   "fav_delta": null,
+   "length": 6323,
+   "episodes": 1,
+   "age_days": 6,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "ギャグ",
+    "群像劇",
+    "冷遇",
+    "腹黒",
+    "婚約"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    79
+   ]
+  },
+  {
+   "ncode": "N7576NC",
+   "title": "難しいことはわかりません。私はただの侍女ですので。",
+   "writer": "Vou",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 80,
+   "prev_rank": null,
+   "daily_point": 516,
+   "weekly_point": 11468,
+   "global_point": 12380,
+   "accel": null,
+   "fav": 256,
+   "fav_delta": null,
+   "length": 8896,
+   "episodes": 1,
+   "age_days": 9,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "西洋",
+    "中世",
+    "身分差",
+    "婚約破棄",
+    "ざまぁ",
+    "自業自得",
+    "因果応報",
+    "公爵令嬢",
+    "王太子",
+    "無自覚"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    80
+   ]
+  },
+  {
+   "ncode": "N1076NC",
+   "title": "ダンジョン清掃員の48歳、死体と廃棄アイテムから能力をインストールして最強になる ～探索者が捨てたゴミは、俺にとって宝の山でした～",
+   "writer": "あちゅ和尚",
+   "genre": 202,
+   "genre_name": "ローファンタジー",
+   "rank": 81,
+   "prev_rank": null,
+   "daily_point": 516,
+   "weekly_point": 3850,
+   "global_point": 4980,
+   "accel": null,
+   "fav": 1153,
+   "fav_delta": null,
+   "length": 111268,
+   "episodes": 24,
+   "age_days": 15,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "AI直接使用",
+    "現代ダンジョン",
+    "おっさん主人公",
+    "成り上がり",
+    "スキル吸収",
+    "チート",
+    "探索者",
+    "関西弁"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    81
+   ]
+  },
+  {
+   "ncode": "N2458MY",
+   "title": "夫には愛する女性がいるのです",
+   "writer": "満原こもじ",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 82,
+   "prev_rank": null,
+   "daily_point": 508,
+   "weekly_point": 15116,
+   "global_point": 15884,
+   "accel": null,
+   "fav": 307,
+   "fav_delta": null,
+   "length": 2288,
+   "episodes": 1,
+   "age_days": 8,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "異世界恋愛",
+    "趣味",
+    "癖",
+    "理解者",
+    "汚名返上拒否",
+    "変身願望"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    82
+   ]
+  },
+  {
+   "ncode": "N5577MS",
+   "title": "潔く身を引いて、穏やかな学院生活を送りたい！【電子書籍化進行中】",
+   "writer": "うた",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 83,
+   "prev_rank": null,
+   "daily_point": 504,
+   "weekly_point": 3026,
+   "global_point": 76294,
+   "accel": null,
+   "fav": 16670,
+   "fav_delta": null,
+   "length": 176687,
+   "episodes": 75,
+   "age_days": 77,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "魔力量多すぎ公爵令嬢",
+    "初恋相手に嫌われてて",
+    "ボッチから始める青春"
+   ],
+   "tags": [],
+   "trace": [
+    83
+   ]
+  },
+  {
+   "ncode": "N1552HR",
+   "title": "【書籍発売中】美形インフレ世界で化物令嬢と恋がしたい！",
+   "writer": "菊月ランララン",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 84,
+   "prev_rank": null,
+   "daily_point": 488,
+   "weekly_point": 2038,
+   "global_point": 36078,
+   "accel": null,
+   "fav": 7978,
+   "fav_delta": null,
+   "length": 1255788,
+   "episodes": 301,
+   "age_days": 1658,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "異世界転生",
+    "美形インフレ"
+   ],
+   "tags": [],
+   "trace": [
+    84
+   ]
+  },
+  {
+   "ncode": "N1606ND",
+   "title": "もう我慢の限界なので、妹と婚約者を殺そうと思います",
+   "writer": "セトガワ　トウ",
+   "genre": 201,
+   "genre_name": "ハイファンタジー",
+   "rank": 85,
+   "prev_rank": null,
+   "daily_point": 484,
+   "weekly_point": 2772,
+   "global_point": 2830,
+   "accel": null,
+   "fav": 48,
+   "fav_delta": null,
+   "length": 8044,
+   "episodes": 1,
+   "age_days": 6,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "異世界転生",
+    "ダーク",
+    "婚約破棄",
+    "前世",
+    "妹",
+    "家族",
+    "お祖母様",
+    "バトル",
+    "魔力"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    85
+   ]
+  },
+  {
+   "ncode": "N4659ND",
+   "title": "三歳で婚約した方は、首なし王子様でした～わたくしたちの絆も目に見えません～",
+   "writer": "赤林檎",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 86,
+   "prev_rank": null,
+   "daily_point": 482,
+   "weekly_point": 764,
+   "global_point": 910,
+   "accel": null,
+   "fav": 34,
+   "fav_delta": null,
+   "length": 13808,
+   "episodes": 1,
+   "age_days": 2,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "西洋",
+    "中世",
+    "初恋",
+    "溺愛",
+    "デート",
+    "プレゼント",
+    "ラブラブ",
+    "両想い",
+    "妖精の気まぐれ"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    86
+   ]
+  },
+  {
+   "ncode": "N2817ND",
+   "title": "替えが利くと思っていたのは、あなただけのようですね？",
+   "writer": "ぽんぽこ狸",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 87,
+   "prev_rank": null,
+   "daily_point": 482,
+   "weekly_point": 2340,
+   "global_point": 2386,
+   "accel": null,
+   "fav": 57,
+   "fav_delta": null,
+   "length": 11978,
+   "episodes": 1,
+   "age_days": 5,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "もふもふ",
+    "使い魔",
+    "婚約破棄",
+    "ざまぁ?",
+    "魔法"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    87
+   ]
+  },
+  {
+   "ncode": "N2325ND",
+   "title": "「監察官の婚約者は私です！」と遺言状を突きつけられましたが、その紙、七年前にはございませんわ",
+   "writer": "九葉(くずは)",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 88,
+   "prev_rank": null,
+   "daily_point": 472,
+   "weekly_point": 2944,
+   "global_point": 2972,
+   "accel": null,
+   "fav": 885,
+   "fav_delta": null,
+   "length": 15436,
+   "episodes": 5,
+   "age_days": 4,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "AI直接使用",
+    "西洋",
+    "ざまぁ",
+    "冤罪",
+    "婚約者",
+    "ミステリー",
+    "謎解き",
+    "溺愛",
+    "相思相愛",
+    "お仕事"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    88
+   ]
+  },
+  {
+   "ncode": "N6086ND",
+   "title": "三十年間、戦死者の遺品を届け続けた老郵便配達人の葬儀に、七つの国から騎士団がやってきました",
+   "writer": "SYO",
+   "genre": 201,
+   "genre_name": "ハイファンタジー",
+   "rank": 89,
+   "prev_rank": null,
+   "daily_point": 456,
+   "weekly_point": 638,
+   "global_point": 754,
+   "accel": null,
+   "fav": 27,
+   "fav_delta": null,
+   "length": 10159,
+   "episodes": 1,
+   "age_days": 2,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "AI直接使用",
+    "異世界ファンタジー",
+    "ヒューマンドラマ",
+    "家族愛",
+    "父と娘",
+    "郵便配達人",
+    "騎士団",
+    "戦争",
+    "遺品",
+    "人情"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    89
+   ]
+  },
+  {
+   "ncode": "N3684NC",
+   "title": "お姉様を泣かせたので、王様にお手紙を書きました！～お姉様が大好きな幼女は、今日も貴族社会を騒がせます～",
+   "writer": "乾燥しいたけ",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 90,
+   "prev_rank": null,
+   "daily_point": 450,
+   "weekly_point": 6766,
+   "global_point": 23172,
+   "accel": null,
+   "fav": 5458,
+   "fav_delta": null,
+   "length": 266254,
+   "episodes": 38,
+   "age_days": 13,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "AI直接使用",
+    "おねえしゃまだいすき"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    90
+   ]
+  },
+  {
+   "ncode": "N2281NB",
+   "title": "【12/7記念SS追加】婿入りしてくれた私の夫は、かつて素晴らしく顔がよかったらしい～今でもとってもいいですし内面も素敵ですけど？～",
+   "writer": "と。/橘叶和",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 91,
+   "prev_rank": null,
+   "daily_point": 450,
+   "weekly_point": 2364,
+   "global_point": 47334,
+   "accel": null,
+   "fav": 3395,
+   "fav_delta": null,
+   "length": 25479,
+   "episodes": 9,
+   "age_days": 23,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "魔法",
+    "貴族",
+    "伯爵令嬢",
+    "公爵令息",
+    "騎士",
+    "結婚",
+    "夫婦"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    91
+   ]
+  },
+  {
+   "ncode": "N7568NB",
+   "title": "夫の同伴は元恋人だそうです。では私は、公爵令嬢の付き添いで扉をくぐります",
+   "writer": "ヲワ・おわり",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 92,
+   "prev_rank": null,
+   "daily_point": 448,
+   "weekly_point": 4684,
+   "global_point": 4808,
+   "accel": null,
+   "fav": 96,
+   "fav_delta": null,
+   "length": 6202,
+   "episodes": 1,
+   "age_days": 8,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "AI直接使用",
+    "西洋",
+    "中世",
+    "ざまぁ",
+    "離縁",
+    "夫婦",
+    "元恋人",
+    "自業自得",
+    "公爵",
+    "溺愛"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    92
+   ]
+  },
+  {
+   "ncode": "N0083ND",
+   "title": "せめてあなたが幸せであるように",
+   "writer": "篠月珪霞",
+   "genre": 302,
+   "genre_name": "ヒューマンドラマ",
+   "rank": 93,
+   "prev_rank": null,
+   "daily_point": 414,
+   "weekly_point": 10266,
+   "global_point": 10304,
+   "accel": null,
+   "fav": 257,
+   "fav_delta": null,
+   "length": 10372,
+   "episodes": 1,
+   "age_days": 7,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "きょうだい格差",
+    "後悔",
+    "毒親"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    93
+   ]
+  },
+  {
+   "ncode": "N5707ND",
+   "title": "どうやら私は最初から狙われていたようです",
+   "writer": "Re:i P",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 94,
+   "prev_rank": null,
+   "daily_point": 412,
+   "weekly_point": 686,
+   "global_point": 768,
+   "accel": null,
+   "fav": 21,
+   "fav_delta": null,
+   "length": 7701,
+   "episodes": 1,
+   "age_days": 2,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "AI直接使用",
+    "婚約破棄",
+    "ざまぁ",
+    "ざまあ",
+    "溺愛",
+    "貴族令嬢",
+    "片想い",
+    "嫉妬",
+    "一途",
+    "求婚"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    94
+   ]
+  },
+  {
+   "ncode": "N4619ND",
+   "title": "【連載版】「辺境の籠姫」と呼ばれる深窓の令嬢ですが、婚約者との距離が近いサバサバ令嬢に決闘を申し込みます！",
+   "writer": "冬月子＠悪役令嬢のダイエット革命２卷発売中！",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 95,
+   "prev_rank": null,
+   "daily_point": 406,
+   "weekly_point": 1048,
+   "global_point": 1108,
+   "accel": null,
+   "fav": 338,
+   "fav_delta": null,
+   "length": 17430,
+   "episodes": 6,
+   "age_days": 3,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "ざまあ",
+    "ざまぁ",
+    "婚約破棄",
+    "女騎士",
+    "自サバ女",
+    "自称",
+    "サバサバ",
+    "クール",
+    "冷徹",
+    "公爵"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    95
+   ]
+  },
+  {
+   "ncode": "N3225MV",
+   "title": "【書籍化・コミカライズ企画進行中】心の声がだだ漏れのモブ令嬢、推したちに全部筒抜けなんて知らない～どうせ17歳で死ぬので～",
+   "writer": "なち",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 96,
+   "prev_rank": null,
+   "daily_point": 390,
+   "weekly_point": 3756,
+   "global_point": 111104,
+   "accel": null,
+   "fav": 21974,
+   "fav_delta": null,
+   "length": 143289,
+   "episodes": 43,
+   "age_days": 77,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "異世界転生",
+    "ゲーム",
+    "乙女ゲーム",
+    "モブ",
+    "心の声",
+    "勘違い"
+   ],
+   "tags": [],
+   "trace": [
+    96
+   ]
+  },
+  {
+   "ncode": "N5706ND",
+   "title": "私が泣けば、誰もが信じてくれました。公爵令嬢を処刑台に送るまでは。",
+   "writer": "豆柴の旅々",
+   "genre": 201,
+   "genre_name": "ハイファンタジー",
+   "rank": 97,
+   "prev_rank": null,
+   "daily_point": 386,
+   "weekly_point": 520,
+   "global_point": 654,
+   "accel": null,
+   "fav": 8,
+   "fav_delta": null,
+   "length": 13637,
+   "episodes": 1,
+   "age_days": 2,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "AI直接使用",
+    "西洋",
+    "学園",
+    "王子",
+    "公爵令嬢",
+    "腹黒ヒロイン",
+    "悪女",
+    "ざまぁ",
+    "因果応報",
+    "自業自得"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    97
+   ]
+  },
+  {
+   "ncode": "N3718NC",
+   "title": "大好きなお姉ちゃんが悪役令嬢になるそうなので、家族全員で国を捨てます！",
+   "writer": "くみの",
+   "genre": 201,
+   "genre_name": "ハイファンタジー",
+   "rank": 98,
+   "prev_rank": null,
+   "daily_point": 382,
+   "weekly_point": 8928,
+   "global_point": 12796,
+   "accel": null,
+   "fav": 324,
+   "fav_delta": null,
+   "length": 12040,
+   "episodes": 1,
+   "age_days": 13,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "AI直接使用",
+    "異世界転生",
+    "悪役令嬢",
+    "悪役令嬢の妹",
+    "姉妹愛",
+    "家族愛",
+    "原作知識",
+    "新天地",
+    "スローライフ"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    98
+   ]
+  },
+  {
+   "ncode": "N4281NC",
+   "title": "フィンガーマン～元から強い僕が探索者生活を全力で楽しむ～",
+   "writer": "くろかた",
+   "genre": 202,
+   "genre_name": "ローファンタジー",
+   "rank": 99,
+   "prev_rank": null,
+   "daily_point": 372,
+   "weekly_point": 2598,
+   "global_point": 2618,
+   "accel": null,
+   "fav": 644,
+   "fav_delta": null,
+   "length": 74914,
+   "episodes": 16,
+   "age_days": 6,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "ギャグ",
+    "ダンジョン",
+    "スキル",
+    "バグ型主人公",
+    "掲示板",
+    "ペンギン",
+    "光線"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    99
+   ]
+  },
+  {
+   "ncode": "N9636X",
+   "title": "薬屋のひとりごと",
+   "writer": "日向夏",
+   "genre": 304,
+   "genre_name": "推理",
+   "rank": 100,
+   "prev_rank": null,
+   "daily_point": 370,
+   "weekly_point": 3182,
+   "global_point": 850964,
+   "accel": null,
+   "fav": 270405,
+   "fav_delta": null,
+   "length": 1462800,
+   "episodes": 395,
+   "age_days": 5532,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "中華風",
+    "推理",
+    "後宮",
+    "フラグクラッシャー"
+   ],
+   "tags": [],
+   "trace": [
+    100
+   ]
+  }
+ ],
+ "risers": [],
+ "newcomers": [],
+ "long_runners": [
+  {
+   "ncode": "N1765ND",
+   "title": "そんな事実はありません～5年前に私を身代わりにした令嬢が戻って来たのですが、家族の様子が……おかしい？",
+   "writer": "枝豆ずんだ",
+   "genre": 201,
+   "genre_name": "ハイファンタジー",
+   "rank": 1,
+   "prev_rank": null,
+   "daily_point": 9106,
+   "weekly_point": 38854,
+   "global_point": 39634,
+   "accel": null,
+   "fav": 7694,
+   "fav_delta": null,
+   "length": 35230,
+   "episodes": 13,
+   "age_days": 6,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "成りすまし",
+    "本物",
+    "貴族令嬢",
+    "ざまぁ",
+    "家族"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    1
+   ]
+  },
+  {
+   "ncode": "N7893MV",
+   "title": "あなたがその女性を選んだ結果",
+   "writer": "紫乃月　聖巴",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 2,
+   "prev_rank": null,
+   "daily_point": 5568,
+   "weekly_point": 8596,
+   "global_point": 9816,
+   "accel": null,
+   "fav": 226,
+   "fav_delta": null,
+   "length": 8780,
+   "episodes": 1,
+   "age_days": 4,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "異世界転生",
+    "ざまぁ",
+    "ざまあ",
+    "令嬢",
+    "自業自得"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    2
+   ]
+  },
+  {
+   "ncode": "N3131ND",
+   "title": "悪役令嬢エミリア・ロサンテイヌは、この世に存在いたしません。",
+   "writer": "ばぅ @ブシロード3作品受賞感謝",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 3,
+   "prev_rank": null,
+   "daily_point": 5516,
+   "weekly_point": 15444,
+   "global_point": 16198,
+   "accel": null,
+   "fav": 366,
+   "fav_delta": null,
+   "length": 10713,
+   "episodes": 1,
+   "age_days": 4,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "年の差",
+    "悪役令嬢",
+    "ざまぁ",
+    "倒叙ミステリ風",
+    "勘違い",
+    "王弟",
+    "求婚"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    3
+   ]
+  },
+  {
+   "ncode": "N8845NC",
+   "title": " 「じゃあ、護衛をまいたらどうなるか身をもって知ってもらっちゃおうね」",
+   "writer": "イチイ アキラ",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 4,
+   "prev_rank": null,
+   "daily_point": 5352,
+   "weekly_point": 10390,
+   "global_point": 11096,
+   "accel": null,
+   "fav": 668,
+   "fav_delta": null,
+   "length": 18462,
+   "episodes": 3,
+   "age_days": 8,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "政略結婚",
+    "跡取り",
+    "ざまぁ"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    4
+   ]
+  },
+  {
+   "ncode": "N4113ND",
+   "title": "真ん中令嬢は吹っ切れた",
+   "writer": "みなと",
+   "genre": 302,
+   "genre_name": "ヒューマンドラマ",
+   "rank": 5,
+   "prev_rank": null,
+   "daily_point": 4646,
+   "weekly_point": 5758,
+   "global_point": 6708,
+   "accel": null,
+   "fav": 130,
+   "fav_delta": null,
+   "length": 5156,
+   "episodes": 1,
+   "age_days": 2,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "覚醒",
+    "ざまぁ",
+    "姉妹を捨てる",
+    "家族もいらん",
+    "スカッと"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    5
+   ]
+  },
+  {
+   "ncode": "N2080ND",
+   "title": "地味に暮らしたいのに聖女候補様に不正を告発されました。はいじゃあ、正式な調査をお願いします。",
+   "writer": "kei",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 6,
+   "prev_rank": null,
+   "daily_point": 3918,
+   "weekly_point": 8814,
+   "global_point": 9384,
+   "accel": null,
+   "fav": 208,
+   "fav_delta": null,
+   "length": 6218,
+   "episodes": 1,
+   "age_days": 5,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "異世界転生",
+    "学園",
+    "ざまぁ",
+    "貴族令嬢",
+    "王子",
+    "聖女",
+    "断罪",
+    "冤罪"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    6
+   ]
+  },
+  {
+   "ncode": "N2100ND",
+   "title": "とある侯爵家の嫁取り事情",
+   "writer": "立花 みどり",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 7,
+   "prev_rank": null,
+   "daily_point": 3406,
+   "weekly_point": 15528,
+   "global_point": 15972,
+   "accel": null,
+   "fav": 935,
+   "fav_delta": null,
+   "length": 19748,
+   "episodes": 6,
+   "age_days": 5,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "西洋",
+    "すれ違い",
+    "シークレットベビー",
+    "騎士"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    7
+   ]
+  },
+  {
+   "ncode": "N3209JH",
+   "title": "あなたと手を繋いで",
+   "writer": "三香",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 8,
+   "prev_rank": null,
+   "daily_point": 3270,
+   "weekly_point": 3270,
+   "global_point": 3760,
+   "accel": null,
+   "fav": 131,
+   "fav_delta": null,
+   "length": 10778,
+   "episodes": 1,
+   "age_days": 1,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "双子は仲良し",
+    "猫",
+    "溺愛",
+    "激重",
+    "異界の市"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    8
+   ]
+  },
+  {
+   "ncode": "N4912NC",
+   "title": "幼い子どもたちは見た！――六歳の双子がおままごとで無邪気に暴いたのは、王太子の浮気でした。",
+   "writer": "いか墨ドルチェ",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 9,
+   "prev_rank": null,
+   "daily_point": 3226,
+   "weekly_point": 9360,
+   "global_point": 9906,
+   "accel": null,
+   "fav": 263,
+   "fav_delta": null,
+   "length": 9325,
+   "episodes": 1,
+   "age_days": 8,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "ギャグ",
+    "婚約破棄",
+    "ざまぁ"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    9
+   ]
+  },
+  {
+   "ncode": "N2421NB",
+   "title": "【完結】八歳の誕生日に、没落した十五年後のわたくしと出会いました",
+   "writer": "円夢",
+   "genre": 101,
+   "genre_name": "異世界〔恋愛〕",
+   "rank": 10,
+   "prev_rank": null,
+   "daily_point": 2880,
+   "weekly_point": 4660,
+   "global_point": 5230,
+   "accel": null,
+   "fav": 288,
+   "fav_delta": null,
+   "length": 27676,
+   "episodes": 7,
+   "age_days": 4,
+   "streak": 1,
+   "first_seen": "2026-12-19",
+   "keywords": [
+    "冬童話2027",
+    "タイムトラベル",
+    "逆行",
+    "やり直し",
+    "没落令嬢",
+    "冤罪",
+    "謎解き"
+   ],
+   "tags": [
+    "新作"
+   ],
+   "trace": [
+    10
+   ]
+  }
+ ]
+}
