@@ -1,69 +1,32 @@
-"""なろう小説APIから日間・週間ポイント上位を取得し、日次スナップショットを保存する。
+"""毎日の取得。
 
-外部ライブラリ不要（標準ライブラリのみ）。
+1. ライブのスナップショット（日間・週間pt上位。ブクマ数・文字数など詳細つき）
+2. 公式日間ランキング（集計の正本）を今日と直近の取りこぼし分だけ取り込み、
+   新しく現れた作品のメタデータを補う
 """
 from __future__ import annotations
 
 import argparse
-import gzip
-import json
-import sys
-import time
-import urllib.error
-import urllib.parse
-import urllib.request
 
-from common import UNIVERSE_SIZE, today_jst, write_snapshot
+import narou
+from backfill import ingest
+from common import UNIVERSE_SIZE, add_days, date_range, load_meta, today_jst, write_snapshot
 
-API_URL = "https://api.syosetu.com/novelapi/api/"
-USER_AGENT = "narou-trend-radar/1.0 (+https://github.com/)"
-
-# 出力項目（of パラメータ）
-#   n=ncode t=タイトル w=作者 s=あらすじ bg=大ジャンル g=ジャンル k=キーワード
-#   nt=種別 e=連載状態 ga=話数 l=文字数 gf=初回掲載日 gl=最終掲載日
-#   gp=総合pt dp=日間pt wp=週間pt mp=月間pt f=ブクマ数 imp=感想数 ah=評価者数 a=評価pt nu=最終更新
-FIELDS = "n-t-w-s-bg-g-k-nt-e-ga-l-gf-gl-gp-dp-wp-mp-f-imp-ah-a-nu"
-
-# 取得するランキング（order, 件数）。lim の上限は 500。
-RANKINGS = [("dailypoint", UNIVERSE_SIZE), ("weeklypoint", UNIVERSE_SIZE)]
-
-STORY_MAX = 300  # スナップショットに残すあらすじの長さ（リポジトリ肥大化対策）
-
-
-def call_api(params: dict, retries: int = 3) -> list[dict]:
-    query = {"out": "json", "gzip": 5, "of": FIELDS, **params}
-    url = f"{API_URL}?{urllib.parse.urlencode(query)}"
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    last_err: Exception | None = None
-    for attempt in range(retries):
-        try:
-            with urllib.request.urlopen(req, timeout=30) as res:
-                body = res.read()
-            try:
-                body = gzip.decompress(body)
-            except OSError:
-                pass  # 非圧縮で返ってきた場合
-            data = json.loads(body.decode("utf-8"))
-            if not isinstance(data, list) or not data or "allcount" not in data[0]:
-                raise ValueError(f"unexpected response: {str(data)[:200]}")
-            return data[1:]
-        except (urllib.error.URLError, ValueError, TimeoutError) as e:
-            last_err = e
-            wait = 5 * (attempt + 1)
-            print(f"API error ({e}); retry in {wait}s", file=sys.stderr)
-            time.sleep(wait)
-    raise RuntimeError(f"API request failed: {last_err}")
+# n=ncode t=タイトル w=作者 s=あらすじ bg=大ジャンル g=ジャンル k=キーワード
+# nt=種別 e=連載状態 ga=話数 l=文字数 gf=初回掲載日 gl=最終掲載日
+# gp=総合pt dp=日間pt wp=週間pt mp=月間pt f=ブクマ数 imp=感想数 ah=評価者数 a=評価pt
+FIELDS = "n-t-w-s-bg-g-k-nt-e-ga-l-gf-gl-gp-dp-wp-mp-f-imp-ah-a"
+ORDERS = ["dailypoint", "weeklypoint"]
+STORY_MAX = 300
 
 
 def slim(item: dict) -> dict:
     story = (item.get("story") or "").replace("\r", "").replace("\n", " ").strip()
-    if len(story) > STORY_MAX:
-        story = story[:STORY_MAX] + "…"
     return {
         "ncode": str(item["ncode"]).upper(),
         "title": item.get("title", ""),
         "writer": item.get("writer", ""),
-        "story": story,
+        "story": story[:STORY_MAX],
         "biggenre": item.get("biggenre"),
         "genre": item.get("genre"),
         "keyword": item.get("keyword", ""),
@@ -84,30 +47,28 @@ def slim(item: dict) -> dict:
     }
 
 
-def fetch_all() -> list[dict]:
+def fetch_snapshot() -> list[dict]:
     merged: dict[str, dict] = {}
-    for i, (order, limit) in enumerate(RANKINGS):
-        if i:
-            time.sleep(2)  # サーバーに優しく
-        rows = call_api({"order": order, "lim": limit})
+    for order in ORDERS:
+        rows = narou.novel_search({"of": FIELDS, "order": order, "lim": UNIVERSE_SIZE})
         for rank, raw in enumerate(rows, start=1):
-            item = slim(raw)
-            entry = merged.setdefault(item["ncode"], item)
-            entry[f"rank_{order}"] = rank
-        print(f"fetched {order}: {len(rows)} items")
-    items = list(merged.values())
-    items.sort(key=lambda x: x.get("rank_dailypoint") or 10**6)
-    return items
+            item = merged.setdefault(str(raw["ncode"]).upper(), slim(raw))
+            item[f"rank_{order}"] = rank
+        print(f"snapshot {order}: {len(rows)} items")
+    return sorted(merged.values(), key=lambda x: x.get("rank_dailypoint") or 10**6)
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--date", default=today_jst(), help="保存する日付 (YYYY-MM-DD)")
+    ap.add_argument("--date", default=today_jst())
     args = ap.parse_args()
 
-    items = fetch_all()
-    path = write_snapshot(args.date, items)
-    print(f"saved {path} ({len(items)} novels)")
+    items = fetch_snapshot()
+    print(f"saved {write_snapshot(args.date, items)} ({len(items)} novels)")
+
+    meta = load_meta()
+    dates = list(date_range(add_days(args.date, -7), args.date))
+    ingest(dates, meta, from_snapshot={x["ncode"]: x for x in items})
 
 
 if __name__ == "__main__":

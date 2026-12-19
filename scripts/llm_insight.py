@@ -11,7 +11,7 @@ import os
 import sys
 from typing import Literal
 
-from common import INSIGHT_DIR, REPORT_PATH, read_snapshot, write_json
+from common import INSIGHT_DIR, REPORT_PATH, load_meta, read_snapshot, write_json
 
 MODEL = os.environ.get("GEMINI_MODEL") or "gemini-flash-lite-latest"
 MAX_NOVELS = 25
@@ -19,8 +19,10 @@ STORY_CHARS = 200
 
 
 def build_payload(report: dict) -> tuple[dict, set[str]]:
-    snap = read_snapshot(report["date"]) or []
-    story = {n["ncode"]: n.get("story", "")[:STORY_CHARS] for n in snap}
+    meta = load_meta()
+    story = {c: (m or {}).get("s", "") for c, m in meta.items()}
+    for n in read_snapshot(report["date"]) or []:
+        story[n["ncode"]] = n.get("story", "")[:STORY_CHARS]
 
     picked: dict[str, dict] = {}
     for group in ("risers", "newcomers", "novels"):

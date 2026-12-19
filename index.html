@@ -133,10 +133,22 @@
 
   <section>
     <div class="card">
-      <h2>キーワード推移</h2>
-      <p class="sub">各キーワードを含む作品の日間ポイント合計 ÷ 全体の日間ポイント合計</p>
+      <div class="controls" style="justify-content:space-between">
+        <div><h2>キーワード推移</h2>
+        <p class="sub" style="margin:0">各キーワードを含む作品の日間ポイント合計 ÷ 全体の日間ポイント合計</p></div>
+        <div class="tabs" id="range" hidden>
+          <button data-range="daily" aria-pressed="true">直近60日（日次）</button>
+          <button data-range="monthly" aria-pressed="false">全期間（月次）</button>
+        </div>
+      </div>
+      <div class="controls">
+        <input type="search" id="kw-add" list="kw-options" placeholder="キーワードを入力して追加（Enter）" />
+        <datalist id="kw-options"></datalist>
+        <button class="btn" id="kw-clear">クリア</button>
+      </div>
       <div class="chart" id="kw-chart"></div>
       <div class="legend" id="kw-legend"></div>
+      <div class="note" id="kw-note"></div>
     </div>
   </section>
 
@@ -156,13 +168,28 @@
   <section class="grid g2">
     <div class="card">
       <h2>上位100作の入れ替わり率</h2>
-      <p class="sub">前日の上位100に居なかった作品の割合</p>
+      <p class="sub" data-daily="前日の上位100に居なかった作品の割合" data-monthly="前日の上位100に居なかった作品の割合（月平均）">前日の上位100に居なかった作品の割合</p>
       <div class="chart" id="turnover-chart"></div>
     </div>
     <div class="card">
       <h2>上位10作の占有率</h2>
-      <p class="sub">上位10作が日間ポイント全体に占める割合（高いほど一極集中）</p>
+      <p class="sub" data-daily="上位10作が日間ポイント全体に占める割合（高いほど一極集中）" data-monthly="上位10作が日間ポイント全体に占める割合（月平均）">上位10作が日間ポイント全体に占める割合（高いほど一極集中）</p>
       <div class="chart" id="conc-chart"></div>
+    </div>
+  </section>
+
+  <section id="album-sec" hidden>
+    <div class="card">
+      <div class="controls" style="justify-content:space-between">
+        <div><h2>月のアルバム</h2>
+        <p class="sub" style="margin:0">その月に日間ランキングでよく読まれた作品と、目立ったキーワード</p></div>
+        <div class="controls" style="margin:0">
+          <button class="btn" id="album-prev" aria-label="前の月">←</button>
+          <select id="album-month" class="btn"></select>
+          <button class="btn" id="album-next" aria-label="次の月">→</button>
+        </div>
+      </div>
+      <div id="album"></div>
     </div>
   </section>
 
@@ -182,7 +209,8 @@
     </div>
   </section>
 
-  <p class="note">データ: 小説家になろう 公式API（日間ポイント上位300作品）。GitHub Actions で毎日自動更新。</p>
+  <p class="note">データ: 小説家になろう 公式API（日間ランキング上位300作品、2013年5月〜）。GitHub Actions で毎日自動更新。
+  作品のキーワード・ジャンルは取得時点のもので、当時から書き換えられている場合があります。削除・非公開になった作品は集計から外れるため、古い時期ほど残った作品に偏ります。</p>
 </div>
 
 <div class="tip" id="tip"></div>
@@ -203,6 +231,8 @@ const novelUrl = (code) => `https://ncode.syosetu.com/${code.toLowerCase()}/`;
 const md = (d) => d.slice(5).replace("-", "/");
 
 let R = null;
+let LT = null;       // 全期間（月次）データ。無ければ日次のみ
+let range = "daily";
 let selected = [];   // キーワード推移に出すキーワード（色は選択順で固定）
 let tab = "novels";
 
@@ -241,13 +271,13 @@ function sparkline(values, { w = 96, h = 24, invert = false, color = "--accent" 
     <circle cx="${X(li)}" cy="${Y(lv)}" r="2.2" fill="var(${color})"/></svg>`;
 }
 
-function lineChart(el, { dates, series, yFormat = (v) => v, height = 220, yMin = null }) {
+function lineChart(el, { dates, series, yFormat = (v) => v, height = 220, yMin = null, xLabel = md }) {
   el.innerHTML = "";
   const W = el.clientWidth || 600, H = height;
   const m = { t: 10, r: 16, b: 24, l: 48 };
   const iw = W - m.l - m.r, ih = H - m.t - m.b;
   const all = series.flatMap((s) => s.values).filter((v) => v != null);
-  if (!dates.length || !all.length) { el.innerHTML = `<div class="empty">まだ履歴がありません（2日目以降に表示されます）</div>`; return; }
+  if (!dates.length || !all.length) { el.innerHTML = `<div class="empty">${series.length ? "表示できるデータがありません" : "キーワードを選んでください"}</div>`; return; }
   let lo = yMin != null ? yMin : Math.min(...all), hi = Math.max(...all);
   if (hi === lo) hi = lo + (hi || 1);
   const span = hi - lo; hi += span * 0.08; if (yMin == null) lo = Math.max(0, lo - span * 0.08);
@@ -264,7 +294,7 @@ function lineChart(el, { dates, series, yFormat = (v) => v, height = 220, yMin =
   const step = Math.max(1, Math.ceil(dates.length / 7));
   dates.forEach((d, i) => {
     if (i % step === 0 || i === dates.length - 1)
-      g += `<text x="${X(i)}" y="${H - 6}" text-anchor="middle">${md(d)}</text>`;
+      g += `<text x="${X(i)}" y="${H - 6}" text-anchor="middle">${esc(xLabel(d))}</text>`;
   });
   let paths = "";
   series.forEach((s) => {
@@ -298,7 +328,7 @@ function lineChart(el, { dates, series, yFormat = (v) => v, height = 220, yMin =
 // ---------- 描画 ----------
 function renderMeta() {
   const cmp = R.compared_with ? `比較: ${R.compared_with}` : "初回スナップショット";
-  $("#meta").textContent = `集計日 ${R.date}（${cmp}）・履歴 ${R.days_of_history} 日・更新 ${R.generated_at.replace("T", " ").slice(0, 16)}`;
+  $("#meta").textContent = `集計日 ${R.date}（${cmp}）・履歴 ${R.days_of_history.toLocaleString()} 日${R.first_date ? `（${R.first_date}〜）` : ""}・更新 ${R.generated_at.replace("T", " ").slice(0, 16)}`;
 }
 
 function renderBrief() {
@@ -384,19 +414,38 @@ function markSelected() {
 }
 
 function findKw(key) {
-  return [...R.keywords, ...R.rising_keywords, ...R.cooling_keywords, ...R.saturating_keywords].find((k) => k.key === key);
+  return [...R.keywords, ...R.rising_keywords, ...R.cooling_keywords, ...R.saturating_keywords, ...R.top_pairs, ...R.rising_pairs].find((k) => k.key === key);
+}
+const monthLabel = (m) => m.replace("-", "/");
+function timeAxis() {
+  return range === "monthly" && LT
+    ? { dates: LT.months, xLabel: monthLabel }
+    : { dates: R.series.dates, xLabel: md };
+}
+function kwValues(key) {
+  if (range === "monthly" && LT) return LT.keywords[key] || LT.pairs[key] || null;
+  const row = findKw(key);
+  return row ? row.spark.slice(-R.series.dates.length) : null;
 }
 function renderKwChart() {
-  const dates = R.series.dates;
+  const { dates, xLabel } = timeAxis();
+  const missing = [];
   const series = selected.map((k, i) => {
-    const row = findKw(k);
-    const vals = row ? row.spark : dates.map(() => null);
-    return { name: k, values: vals.slice(-dates.length), color: SERIES[i] };
+    const vals = kwValues(k);
+    if (!vals) missing.push(k);
+    return { name: k, values: vals || dates.map(() => null), color: SERIES[i] };
   });
-  lineChart($("#kw-chart"), { dates, series, yFormat: (v) => (v * 100).toFixed(1) + "%", height: 240 });
+  lineChart($("#kw-chart"), { dates, series, xLabel, yFormat: (v) => (v * 100).toFixed(1) + "%", height: 240, yMin: 0 });
   $("#kw-legend").innerHTML = series.length
     ? series.map((s) => `<span><span class="sw" style="background:var(${s.color})"></span>${esc(s.name)}</span>`).join("")
-    : `<span>上の表のキーワードをクリックしてください</span>`;
+    : `<span>表のキーワードをクリックするか、上の欄に入力してください</span>`;
+  const notes = [];
+  if (missing.length) notes.push(`「${missing.join("」「")}」は${range === "monthly" ? "全期間の集計対象（上位約300語）" : "直近の上位60語"}に入っていないため表示できません。`);
+  if (range === "monthly" && LT) {
+    const lo = Math.min(...LT.coverage.filter((v) => v != null));
+    notes.push(`古い時期ほど削除・非公開になった作品が多く、詳細が取れた作品は最も少ない月で${Math.round(lo * 100)}%です（その月の割合は残った作品の中での値）。`);
+  }
+  $("#kw-note").textContent = notes.join(" ");
 }
 
 function renderPairs() {
@@ -416,9 +465,77 @@ function renderGenres() {
 }
 
 function renderMarket() {
-  const d = R.series.dates;
-  lineChart($("#turnover-chart"), { dates: d, series: [{ name: "入れ替わり率", values: R.series.turnover, color: "--s1" }], yFormat: (v) => (v * 100).toFixed(0) + "%", height: 180, yMin: 0 });
-  lineChart($("#conc-chart"), { dates: d, series: [{ name: "上位10作の占有率", values: R.series.top10_share, color: "--s1" }], yFormat: (v) => (v * 100).toFixed(0) + "%", height: 180, yMin: 0 });
+  const { dates, xLabel } = timeAxis();
+  const src = range === "monthly" && LT ? LT : R.series;
+  lineChart($("#turnover-chart"), { dates, xLabel, series: [{ name: "入れ替わり率", values: src.turnover, color: "--s1" }], yFormat: (v) => (v * 100).toFixed(0) + "%", height: 180, yMin: 0 });
+  lineChart($("#conc-chart"), { dates, xLabel, series: [{ name: "上位10作の占有率", values: src.top10_share, color: "--s1" }], yFormat: (v) => (v * 100).toFixed(0) + "%", height: 180, yMin: 0 });
+  document.querySelectorAll("[data-daily]").forEach((el) => (el.textContent = el.dataset[range]));
+}
+
+// ---------- 月のアルバム ----------
+function renderAlbumMonths() {
+  const sel = $("#album-month");
+  const months = [...LT.months].reverse();
+  sel.innerHTML = months.map((m) => `<option value="${m}">${m.slice(0, 4)}年${Number(m.slice(5))}月</option>`).join("");
+  // 当月がまだ浅ければ前月を初期表示
+  const last = LT.months.length - 1;
+  sel.value = LT.days[last] >= 15 || last === 0 ? LT.months[last] : LT.months[last - 1];
+  sel.addEventListener("change", renderAlbum);
+  $("#album-prev").addEventListener("click", () => stepAlbum(-1));
+  $("#album-next").addEventListener("click", () => stepAlbum(1));
+  $("#album-sec").hidden = false;
+}
+function stepAlbum(d) {
+  const i = LT.months.indexOf($("#album-month").value) + d;
+  if (i < 0 || i >= LT.months.length) return;
+  $("#album-month").value = LT.months[i];
+  renderAlbum();
+}
+function renderAlbum() {
+  const m = $("#album-month").value;
+  const a = LT.albums[m];
+  if (!a) { $("#album").innerHTML = `<div class="empty">データがありません</div>`; return; }
+  const i = LT.months.indexOf(m);
+  $("#album-prev").disabled = i <= 0;
+  $("#album-next").disabled = i >= LT.months.length - 1;
+  const kwList = (rows, withBase) => rows.length ? `<table><tbody>${rows.map(([k, s, b]) => `
+      <tr class="kwrow" data-kw="${esc(k)}"><td>${esc(k)}</td><td class="num">${pct(s)}</td>
+      ${withBase ? `<td class="num sig">${b ? "前3か月 " + pct(b) : "新登場"}</td>` : ""}</tr>`).join("")}</tbody></table>`
+    : `<div class="empty">該当なし</div>`;
+  $("#album").innerHTML = `
+    <p class="sub">${a.days}日分の集計${a.coverage != null && a.coverage < 0.95 ? `・詳細が取れた作品 ${Math.round(a.coverage * 100)}%` : ""}${a.days < 15 ? "・集計途中の月です" : ""}</p>
+    <div class="grid g2">
+      <div>
+        <h2 style="font-size:13px">よく読まれた作品</h2>
+        <div class="scroll"><table><thead><tr><th class="num">#</th><th>作品</th><th>ジャンル</th><th class="num">最高位</th><th class="num">ランクイン</th></tr></thead><tbody>
+        ${a.top_novels.map((n, j) => `<tr><td class="num">${j + 1}</td>
+          <td>${n.title.startsWith("（") ? esc(n.title) : `<a href="${novelUrl(n.ncode)}" target="_blank" rel="noopener">${esc(n.title)}</a>`}<span class="writer">${esc(n.writer)}</span></td>
+          <td style="white-space:nowrap">${esc(n.genre_name || "")}</td><td class="num">${n.best}位</td><td class="num">${n.days}日</td></tr>`).join("")}
+        </tbody></table></div>
+      </div>
+      <div class="grid" style="align-content:start">
+        <div><h2 style="font-size:13px">前の3か月から伸びたキーワード</h2>${kwList(a.rising, true)}</div>
+        <div><h2 style="font-size:13px">その月の上位キーワード</h2>${kwList(a.top_keywords.slice(0, 8), false)}</div>
+      </div>
+    </div>
+    <p class="note">キーワードをクリックすると、上の「キーワード推移」に全期間で追加されます。</p>`;
+  $("#album").querySelectorAll(".kwrow").forEach((tr) => tr.addEventListener("click", () => {
+    setRange("monthly");
+    if (!selected.includes(tr.dataset.kw)) toggleKw(tr.dataset.kw); else renderKwChart();
+    $("#kw-chart").scrollIntoView({ behavior: "smooth", block: "center" });
+  }));
+}
+
+function setRange(r) {
+  if (r === "monthly" && !LT) return;
+  range = r;
+  document.querySelectorAll("#range button").forEach((x) => x.setAttribute("aria-pressed", x.dataset.range === r));
+  renderKwChart(); renderMarket();
+}
+function fillKwOptions() {
+  const keys = new Set(R.keywords.map((k) => k.key));
+  if (LT) Object.keys(LT.keywords).forEach((k) => keys.add(k));
+  $("#kw-options").innerHTML = [...keys].sort().map((k) => `<option value="${esc(k)}">`).join("");
 }
 
 function rankCell(n) {
@@ -462,11 +579,30 @@ $("#tabs").addEventListener("click", (e) => {
   renderNovels();
 });
 $("#q").addEventListener("input", renderNovels);
+$("#range").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setRange(b.dataset.range); });
+$("#kw-add").addEventListener("keydown", (e) => {
+  if (e.key !== "Enter") return;
+  const k = e.target.value.trim(); if (!k) return;
+  if (!selected.includes(k)) toggleKw(k);
+  e.target.value = "";
+});
+$("#kw-clear").addEventListener("click", () => { selected = []; markSelected(); renderKwChart(); });
 let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (R) { renderKwChart(); renderMarket(); } }, 150); });
 
 fetch("./data/latest_report.json", { cache: "no-store" })
   .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
-  .then((data) => { R = data; renderAll(); })
+  .then((data) => {
+    R = data; renderAll(); fillKwOptions();
+    return fetch("./data/longterm.json", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((lt) => {
+        if (!lt || !lt.months || lt.months.length < 2) return;
+        LT = lt;
+        $("#range").hidden = false;
+        fillKwOptions(); renderAlbumMonths(); renderAlbum();
+      })
+      .catch(() => {});
+  })
   .catch((e) => { $("#meta").textContent = "データがまだありません。Actions のワークフローを一度実行してください（" + e.message + "）"; });
 </script>
 </body>

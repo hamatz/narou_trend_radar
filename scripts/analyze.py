@@ -1,61 +1,27 @@
-"""スナップショットと履歴から時系列指標を計算する（決定論的・LLM不使用）。
+"""日次の集計行と公式ランキングから、今日のダッシュボード用レポートを作る（LLM不使用）。
 
-出力:
-  data/history.jsonl      1行1日の集計サマリー（時系列の本体）
-  data/latest_report.json ダッシュボード用レポート
+  python scripts/analyze.py              # 最新の日
+  python scripts/analyze.py --date 2020-05-01
 """
 from __future__ import annotations
 
 import argparse
 import sys
-from collections import Counter, defaultdict
 from datetime import datetime
-from itertools import combinations
 
+from build_history import novel_keywords
 from common import (
-    BASELINE_DAYS, GENRE_MAP, HISTORY_PATH, JST, REPORT_PATH, SERIES_DAYS, TOP_N,
-    UNIVERSE_SIZE, read_history, read_snapshot, split_keywords, today_jst,
-    write_history, write_json,
+    BASELINE_DAYS, GENRE_MAP, JST, RECENT_DAYS, REPORT_PATH, SERIES_DAYS, TOP_N,
+    add_days, history_dates, load_meta, parse_date, ranking_dates, read_history,
+    read_ranking, read_snapshot, write_json,
 )
 
-MIN_COUNT = 3          # トレンド判定に必要な最低作品数
-MAX_PAIR_KEYWORDS = 15  # 共起計算に使う1作品あたりのキーワード数
+MIN_COUNT = 3
 TRACE_DAYS = 14
-RECENT_DAYS = 3         # 「直近」とみなす日数（今日を含む）
+MAX_STREAK = 400
 
 
-def days_between(a: str, b: str) -> int:
-    fa = datetime.strptime(a[:10], "%Y-%m-%d")
-    fb = datetime.strptime(b[:10], "%Y-%m-%d")
-    return (fb - fa).days
-
-
-def aggregate(universe: list[dict]):
-    total_dp = sum(n["daily_point"] for n in universe) or 1
-    kw = defaultdict(lambda: [0, 0])
-    pairs = defaultdict(lambda: [0, 0])
-    genres = defaultdict(lambda: [0, 0])
-    for n in universe:
-        dp = n["daily_point"]
-        g = genres[str(n["genre"])]
-        g[0] += 1
-        g[1] += dp
-        for w in n["_kws"]:
-            kw[w][0] += 1
-            kw[w][1] += dp
-        for a, b in combinations(sorted(n["_kws"][:MAX_PAIR_KEYWORDS]), 2):
-            p = pairs[f"{a}×{b}"]
-            p[0] += 1
-            p[1] += dp
-    return total_dp, kw, pairs, genres
-
-
-def trim_stats(d: dict, limit: int, min_count: int = 2) -> dict:
-    items = [(k, v) for k, v in d.items() if v[0] >= min_count]
-    items.sort(key=lambda kv: (kv[1][1], kv[1][0]), reverse=True)
-    return {k: v for k, v in items[:limit]}
-
-
+# ---------- キーワードの勢い ----------
 def window_stats(rows, field, key):
     """rows 期間の平均 share・平均作品数・平均の1作あたりpt。"""
     if not rows:
@@ -98,184 +64,171 @@ def label(recent, base):
     return "stable"
 
 
-def trend_table(today_stats, total_dp, all_rows, series_rows, field, limit, min_count=MIN_COUNT):
+def trend_table(all_rows, series_rows, field, limit, min_count=MIN_COUNT):
+    today = all_rows[-1]
     recent_rows, base_rows = split_windows(all_rows)
     out = []
-    for key, (count, dp) in today_stats.items():
+    for key, (count, dp) in today[field].items():
         if count < min_count:
             continue
         recent = window_stats(recent_rows, field, key)
         base = window_stats(base_rows, field, key)
-        change = None
-        if base is not None:
-            change = (recent[0] - base[0]) / max(base[0], 0.002)
-        spark = []
-        for r in series_rows:
-            c, d = r[field].get(key, [0, 0])
-            spark.append(round(d / (r["total_dp"] or 1), 5))
+        change = None if base is None else (recent[0] - base[0]) / max(base[0], 0.002)
         out.append({
             "key": key,
             "count": count,
             "dp": dp,
-            "share": round(dp / total_dp, 5),
+            "share": round(dp / today["total_dp"], 5),
             "dp_per_work": round(dp / count, 1),
             "recent_share": round(recent[0], 5),
             "base_share": None if base is None else round(base[0], 5),
             "change": None if change is None else round(change, 3),
             "signal": label(recent, base),
-            "spark": spark,
+            "spark": [round(r[field].get(key, [0, 0])[1] / (r["total_dp"] or 1), 5) for r in series_rows],
         })
     out.sort(key=lambda x: x["dp"], reverse=True)
     return out[:limit]
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--date", default=today_jst())
-    args = ap.parse_args()
-    date = args.date
+def movers(table, n=12):
+    rows = [x for x in table if x["signal"] in ("rising", "new")]
+    rows.sort(key=lambda x: (x["change"] or 0) * min(x["count"], 10), reverse=True)
+    return rows[:n]
 
-    snap = read_snapshot(date)
-    if snap is None:
-        print(f"snapshot for {date} not found", file=sys.stderr)
-        sys.exit(1)
 
-    history = [r for r in read_history() if r["date"] != date]
-    prev_rows = [r for r in history if r["date"] < date]
-    prev = prev_rows[-1] if prev_rows else None
+# ---------- 作品 ----------
+def build_novels(day, rk_dates, meta):
+    idx = rk_dates.index(day)
+    today = read_ranking(day)
+    # 連続日数・順位推移のため、過去のランキングを読み込む（欠測日で途切れる）
+    past: list[dict] = []
+    for j in range(idx - 1, max(-1, idx - MAX_STREAK - 1), -1):
+        d = rk_dates[j]
+        if d != add_days(day, -(idx - j)):
+            break
+        past.append({c: (pt, r) for c, pt, r in read_ranking(d)})
+    prev = past[0] if past else None
 
-    universe = [n for n in snap if n.get("rank_dailypoint") and n["rank_dailypoint"] <= UNIVERSE_SIZE]
-    universe.sort(key=lambda n: n["rank_dailypoint"])
-    for n in universe:
-        n["_kws"], n["_media"] = split_keywords(n.get("keyword", ""))
-
-    total_dp, kw, pairs, genres = aggregate(universe)
-
-    # --- 市場全体の指標 ---
-    top_today = {n["ncode"] for n in universe[:TOP_N]}
-    turnover = None
-    new_entries = None
-    if prev:
-        top_prev = {k for k, r in prev["ranks"].items() if r <= TOP_N}
-        turnover = round(len(top_today - top_prev) / max(len(top_today), 1), 3)
-        new_entries = sum(1 for n in universe if n["ncode"] not in prev["ranks"])
-    top10_share = round(sum(n["daily_point"] for n in universe[:10]) / total_dp, 3)
-
-    row = {
-        "date": date,
-        "n": len(universe),
-        "total_dp": total_dp,
-        "turnover": turnover,
-        "new_entries": new_entries,
-        "top10_share": top10_share,
-        "genres": dict(genres),
-        "keywords": trim_stats(kw, 300),
-        "pairs": trim_stats(pairs, 200),
-        "ranks": {n["ncode"]: n["rank_dailypoint"] for n in universe},
-        "dp": {n["ncode"]: n["daily_point"] for n in universe},
-        "fav": {n["ncode"]: n["fav"] for n in universe},
-    }
-    all_rows = prev_rows + [row]
-    write_history(history + [row])
-    series_rows = all_rows[-SERIES_DAYS:]
-
-    # --- 作品ごとの指標 ---
-    first_seen = {}
-    for r in all_rows:
-        for k in r["ranks"]:
-            first_seen.setdefault(k, r["date"])
+    snap = {x["ncode"]: x for x in (read_snapshot(day) or [])}
+    prev_snap = {x["ncode"]: x for x in (read_snapshot(add_days(day, -1)) or [])}
+    kw_cache: dict = {}
 
     novels = []
-    for n in universe:
-        code = n["ncode"]
+    for code, pt, rank in today:
+        rec = meta.get(code)
+        s = snap.get(code, {})
+        ps = prev_snap.get(code)
+        words, media = novel_keywords(rec, kw_cache)
         streak = 1
-        for r in reversed(prev_rows):
-            if code in r["ranks"]:
+        for p in past:
+            if code in p:
                 streak += 1
             else:
                 break
-        prev_rank = prev["ranks"].get(code) if prev else None
-        prev_dp = prev["dp"].get(code) if prev else None
-        prev_fav = prev["fav"].get(code) if prev else None
-        accel = n["daily_point"] - prev_dp if prev_dp is not None else None
-        age = days_between(n["first_up"], date) if n.get("first_up") else None
+        prev_rank = prev[code][1] if prev and code in prev else None
+        prev_pt = prev[code][0] if prev and code in prev else None
+        accel = pt - prev_pt if prev_pt is not None else None
+        gf = (rec or {}).get("gf")
+        age = (parse_date(day) - parse_date(gf)).days if gf else None
+        fav = s.get("fav")
+        fav_delta = fav - ps["fav"] if fav is not None and ps and ps.get("fav") is not None else None
+
         tags = []
-        if prev and prev_rank is None:
+        if prev is not None and prev_rank is None:
             tags.append("NEW")
-        if accel is not None and prev_dp and accel >= max(50, prev_dp * 0.5):
+        if accel is not None and prev_pt and accel >= max(50, prev_pt * 0.5):
             tags.append("急加速")
         if streak >= 14:
             tags.append("ロングラン")
         if age is not None and age <= 30:
             tags.append("新作")
-        if n["_media"]:
+        if media:
             tags.append("書籍化等")
+        trace = [p.get(code, (None, None))[1] for p in reversed(past[:TRACE_DAYS - 1])] + [rank]
+        genre = (rec or {}).get("g")
         novels.append({
             "ncode": code,
-            "title": n["title"],
-            "writer": n["writer"],
-            "genre": n["genre"],
-            "genre_name": GENRE_MAP.get(n["genre"], str(n["genre"])),
-            "rank": n["rank_dailypoint"],
+            "title": (rec or {}).get("t") or "（削除・非公開）",
+            "writer": (rec or {}).get("w", ""),
+            "genre": genre,
+            "genre_name": GENRE_MAP.get(genre, str(genre or "")),
+            "rank": rank,
             "prev_rank": prev_rank,
-            "daily_point": n["daily_point"],
-            "weekly_point": n.get("weekly_point", 0),
-            "global_point": n["global_point"],
+            "daily_point": pt,
             "accel": accel,
-            "fav": n["fav"],
-            "fav_delta": n["fav"] - prev_fav if prev_fav is not None else None,
-            "length": n["length"],
-            "episodes": n.get("episodes", 0),
+            "fav": fav,
+            "fav_delta": fav_delta,
+            "global_point": s.get("global_point"),
+            "length": s.get("length"),
             "age_days": age,
             "streak": streak,
-            "first_seen": first_seen.get(code, date),
-            "keywords": n["_kws"][:10],
+            "streak_capped": streak > MAX_STREAK,
+            "first_seen": (rec or {}).get("fr"),
+            "keywords": words[:10],
             "tags": tags,
-            "trace": [r["ranks"].get(code) for r in all_rows[-TRACE_DAYS:]],
+            "trace": [None] * (TRACE_DAYS - len(trace)) + trace,
         })
+    return novels
 
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--date")
+    args = ap.parse_args()
+
+    hdates = history_dates()
+    if not hdates:
+        print("no history yet", file=sys.stderr)
+        sys.exit(1)
+    day = args.date or hdates[-1]
+    rows = read_history(until=day, limit=SERIES_DAYS + RECENT_DAYS + BASELINE_DAYS)
+    if not rows or rows[-1]["date"] != day:
+        print(f"history row for {day} not found", file=sys.stderr)
+        sys.exit(1)
+    series_rows = rows[-SERIES_DAYS:]
+    today = rows[-1]
+    meta = load_meta()
+
+    novels = build_novels(day, ranking_dates(), meta)
     risers = [x for x in novels if x["accel"] is not None and x["accel"] > 0]
     risers.sort(key=lambda x: x["accel"] / max(x["daily_point"] - x["accel"], 30), reverse=True)
     newcomers = [x for x in novels if "NEW" in x["tags"]]
     long_runners = sorted(novels, key=lambda x: (-x["streak"], x["rank"]))
 
-    # --- ジャンル ---
     genre_list = []
-    for code, (count, dp) in sorted(genres.items(), key=lambda kv: kv[1][1], reverse=True):
+    for code, (count, dp) in sorted(today["genres"].items(), key=lambda kv: kv[1][1], reverse=True):
         genre_list.append({
             "code": code,
             "name": GENRE_MAP.get(int(code), code) if code.isdigit() else code,
             "count": count,
             "dp": dp,
-            "share": round(dp / total_dp, 4),
+            "share": round(dp / today["total_dp"], 4),
             "spark": [round(r["genres"].get(code, [0, 0])[1] / (r["total_dp"] or 1), 4) for r in series_rows],
         })
 
-    keyword_table = trend_table(kw, total_dp, all_rows, series_rows, "keywords", 60)
-    pair_table = trend_table(pairs, total_dp, all_rows, series_rows, "pairs", 60, min_count=5)
-
-    def movers(table, n=12):
-        rows = [x for x in table if x["signal"] in ("rising", "new")]
-        rows.sort(key=lambda x: (x["change"] or 0) * min(x["count"], 10), reverse=True)
-        return rows[:n]
+    keyword_table = trend_table(rows, series_rows, "keywords", 60)
+    pair_table = trend_table(rows, series_rows, "pairs", 60, min_count=5)
+    prev_date = rows[-2]["date"] if len(rows) >= 2 else None
 
     report = {
         "generated_at": datetime.now(JST).isoformat(timespec="seconds"),
-        "date": date,
-        "compared_with": prev["date"] if prev else None,
-        "days_of_history": len(all_rows),
+        "date": day,
+        "compared_with": prev_date,
+        "days_of_history": len(hdates),
+        "first_date": hdates[0],
         "summary": {
-            "n": len(universe),
-            "total_dp": total_dp,
-            "turnover": turnover,
-            "new_entries": new_entries,
-            "top10_share": top10_share,
+            "n": today["n"],
+            "total_dp": today["raw_dp"],
+            "turnover": today["turnover"],
+            "new_entries": today["new_entries"],
+            "top10_share": today["top10_share"],
+            "coverage": today["coverage"],
         },
         "series": {
             "dates": [r["date"] for r in series_rows],
             "turnover": [r.get("turnover") for r in series_rows],
             "top10_share": [r.get("top10_share") for r in series_rows],
-            "total_dp": [r.get("total_dp") for r in series_rows],
+            "total_dp": [r.get("raw_dp") for r in series_rows],
             "new_entries": [r.get("new_entries") for r in series_rows],
         },
         "genres": genre_list,
@@ -293,11 +246,7 @@ def main():
         "long_runners": long_runners[:10],
     }
     write_json(REPORT_PATH, report)
-    print(
-        f"analyzed {date}: {len(universe)} novels, history={len(all_rows)} days, "
-        f"compared_with={report['compared_with']}, turnover={turnover}"
-    )
-    print(f"wrote {HISTORY_PATH.name}, {REPORT_PATH.name}")
+    print(f"report {day}: compared_with={prev_date}, history={len(hdates)} days, turnover={today['turnover']}")
 
 
 if __name__ == "__main__":

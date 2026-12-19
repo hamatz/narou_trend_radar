@@ -3,7 +3,16 @@ name: Narou Trend Radar
 on:
   schedule:
     - cron: "17 22 * * *"   # UTC 22:17 = JST 07:17（毎日）
-  workflow_dispatch:         # 手動実行ボタン
+  workflow_dispatch:
+    inputs:
+      backfill_from_year:
+        description: "過去分の取り込み: 開始年（例 2013）。空なら通常の毎日の処理"
+        required: false
+        default: ""
+      backfill_to_year:
+        description: "過去分の取り込み: 終了年（例 2016）。空なら開始年と同じ"
+        required: false
+        default: ""
   push:
     branches: [main]
     paths: ["index.html"]    # ダッシュボードを直したときは再デプロイだけ行う
@@ -21,7 +30,12 @@ jobs:
   collect:
     if: github.event_name != 'push'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # 過去分の取り込みは1年あたり8分前後かかる
+    timeout-minutes: ${{ github.event_name == 'workflow_dispatch' && inputs.backfill_from_year != '' && 300 || 20 }}
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      FROM_YEAR: ${{ inputs.backfill_from_year }}
+      TO_YEAR: ${{ inputs.backfill_to_year }}
     steps:
       - uses: actions/checkout@v4
 
@@ -29,16 +43,41 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Fetch from Narou API
+      - name: Git identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      # ---- 通常の毎日の処理 ----
+      - name: Fetch today
+        if: env.FROM_YEAR == ''
         run: python scripts/fetch.py
 
-      - name: Analyze time series
+      - name: Build history (recent days)
+        if: env.FROM_YEAR == ''
+        run: python scripts/build_history.py
+
+      # ---- 過去分の取り込み（1年ごとにコミットするので途中で止まっても続きから再開できる）----
+      - name: Backfill past rankings
+        if: env.FROM_YEAR != ''
+        run: |
+          TO="${TO_YEAR:-$FROM_YEAR}"
+          for Y in $(seq "$FROM_YEAR" "$TO"); do
+            echo "::group::backfill $Y"
+            python scripts/backfill.py --year "$Y"
+            git add -A data/
+            git diff --cached --quiet || git commit -q -m "data: backfill $Y"
+            git pull -q --rebase && git push -q
+            echo "::endgroup::"
+          done
+          python scripts/build_history.py --all
+
+      - name: Analyze
         run: python scripts/analyze.py
 
       - name: LLM insight (optional)
-        if: env.GEMINI_API_KEY != ''
+        if: env.GEMINI_API_KEY != '' && env.FROM_YEAR == ''
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
         run: |
           pip install --quiet google-genai pydantic
@@ -46,17 +85,14 @@ jobs:
 
       - name: Commit data
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/
+          git add -A data/
           if git diff --cached --quiet; then
             echo "No changes."
           else
-            git commit -m "data: $(TZ=Asia/Tokyo date +%F) snapshot"
-            git push
+            if [ -n "$FROM_YEAR" ]; then MSG="rebuild after backfill"; else MSG="snapshot"; fi
+            git commit -q -m "data: $(TZ=Asia/Tokyo date +%F) $MSG"
+            git pull -q --rebase && git push -q
           fi
-    env:
-      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
 
   deploy:
     needs: collect
@@ -75,7 +111,9 @@ jobs:
         run: |
           mkdir -p _site/data
           cp index.html _site/
-          cp data/latest_report.json _site/data/ 2>/dev/null || echo "no report yet"
+          for f in latest_report.json longterm.json; do
+            [ -f "data/$f" ] && cp "data/$f" _site/data/ || echo "no $f yet"
+          done
           [ -d data/insights ] && cp -r data/insights _site/data/ || true
 
       - uses: actions/configure-pages@v5
