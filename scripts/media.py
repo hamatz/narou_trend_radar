@@ -26,6 +26,7 @@ from events import API, USER_AGENT, to_plain
 MEDIA_PATH = DATA_DIR / "media" / "media.json.gz"
 FIRST_YEAR = 2013
 REFRESH_DAYS = 7
+PARSER_VERSION = 2  # 抜き出し方を変えたら上げる（7日待たずに取り直す）
 ANIME_PAGES = [
     "日本のテレビアニメ作品一覧 (2010年代 前半)",
     "日本のテレビアニメ作品一覧 (2010年代 後半)",
@@ -107,16 +108,20 @@ _MD = re.compile(r"(?:(\d{4})年)?\s*(\d{1,2})月\s*(\d{1,2})日")
 
 
 def _rows(table_text: str) -> list[list[str]]:
+    """wikitable の行をセルのリストにする。
+    「|a||b||c」（1行にまとめる書き方）と「|a」「|b」…（1セル1行の書き方）の両方を読む。"""
     rows = []
     for chunk in re.split(r"\n\|-[^\n]*", table_text):
-        lines = [ln for ln in chunk.split("\n") if ln and not ln.startswith(("!", "{|", "|}", "|+"))]
-        if not lines:
-            continue
-        text = " ".join(lines)
-        if not text.startswith("|"):
-            continue
-        cells = [c.strip() for c in text[1:].lstrip("|").split("||")]
-        rows.append(cells)
+        cells: list[str] = []
+        for ln in chunk.split("\n"):
+            if not ln.strip() or ln.startswith(("!", "{|", "|}", "|+")):
+                continue
+            if ln.startswith("|"):
+                cells += [c.strip() for c in ln[1:].lstrip("|").split("||")]
+            elif cells:
+                cells[-1] = (cells[-1] + " " + ln.strip()).strip()  # セルの続きの行
+        if cells:
+            rows.append(cells)
     return rows
 
 
@@ -236,7 +241,7 @@ def mark_narou(items: list[dict], cat: set[str], ncodes: dict[str, list[str]], r
 def update(force: bool = False) -> str:
     old = read_gz_json(MEDIA_PATH)
     now = datetime.now(JST)
-    if old and not force:
+    if old and not force and old.get("parser", 1) >= PARSER_VERSION:
         fetched = datetime.fromisoformat(old["fetched_at"])
         if (now - fetched).days < REFRESH_DAYS:
             return "skip"
@@ -261,6 +266,7 @@ def update(force: bool = False) -> str:
     items.sort(key=lambda x: (x["start"], x["kind"], x["title"]))
     write_gz_json(MEDIA_PATH, {
         "fetched_at": now.isoformat(timespec="seconds"),
+        "parser": PARSER_VERSION,
         "license": "CC BY-SA 4.0",
         "sources": sources,
         "items": items,

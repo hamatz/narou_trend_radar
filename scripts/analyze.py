@@ -90,8 +90,11 @@ def trend_table(all_rows, series_rows, field, limit, min_count=MIN_COUNT):
     return out[:limit]
 
 
+MOVER_MIN_COUNT = 5  # 動いたキーワードとして出す最低作品数（少数だと変化率が暴れるため）
+
+
 def movers(table, n=12):
-    rows = [x for x in table if x["signal"] in ("rising", "new")]
+    rows = [x for x in table if x["signal"] in ("rising", "new") and x["count"] >= MOVER_MIN_COUNT]
     rows.sort(key=lambda x: (x["change"] or 0) * min(x["count"], 10), reverse=True)
     return rows[:n]
 
@@ -193,6 +196,49 @@ def build_novels(day, rk_dates, meta):
     return novels
 
 
+def _pt(v):
+    return "–" if v is None else f"{v * 100:.0f}%"
+
+
+def auto_summary(report: dict, rows: list[dict]) -> list[str]:
+    """数値から決まった書き方で作る3行の要約（解釈は加えない）。"""
+    s = report["summary"]
+    lines = []
+    # 1. 市場の動き
+    if s["turnover"] is not None:
+        base = [r["turnover"] for r in rows[-8:-1] if r.get("turnover") is not None]
+        avg = sum(base) / len(base) if base else None
+        cmp = ""
+        if avg is not None:
+            diff = s["turnover"] - avg
+            cmp = "（直近7日の平均並み）" if abs(diff) < 0.02 else f"（直近7日の平均より{'高い' if diff > 0 else '低い'}）"
+        lines.append(f"上位100作のうち{_pt(s['turnover'])}が入れ替わり{cmp}、"
+                     f"新たにランク入りした作品は{s['new_entries']}作。上位10作が日間ポイントの{_pt(s['top10_share'])}を占める。")
+    else:
+        lines.append(f"上位10作が日間ポイントの{_pt(s['top10_share'])}を占める。")
+    # 2. キーワード
+    up = [f"「{k['key']}」" for k in report["rising_keywords"][:3]]
+    down = [f"「{k['key']}」" for k in report["cooling_keywords"][:2]]
+    parts = []
+    if up:
+        parts.append(f"{'・'.join(up)}を含む作品の占有率が直近3日で伸び")
+    if down:
+        parts.append(f"{'・'.join(down)}が減速")
+    lines.append(("、".join(parts) + "。") if parts else "キーワードの占有率に大きな変化はない。")
+    # 3. 作品
+    risers = report["risers"][:1]
+    anime = [n for n in report["novels"] if "アニメ放送中" in n["tags"]]
+    bits = []
+    if risers:
+        r = risers[0]
+        bits.append(f"前日から最も伸びたのは『{r['title']}』（{r['rank']}位、日間{r['daily_point']:,}pt）")
+    if anime:
+        bits.append(f"上位100作のうちアニメ放送中の原作は{len(anime)}作")
+    if bits:
+        lines.append("、".join(bits) + "。")
+    return lines
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--date")
@@ -256,9 +302,11 @@ def main():
         "genres": genre_list,
         "keywords": keyword_table,
         "rising_keywords": movers(keyword_table),
-        "saturating_keywords": [x for x in keyword_table if x["signal"] == "saturating"][:10],
+        "saturating_keywords": [x for x in keyword_table
+                                if x["signal"] == "saturating" and x["count"] >= MOVER_MIN_COUNT][:10],
         "cooling_keywords": sorted(
-            [x for x in keyword_table if x["signal"] == "cooling"], key=lambda x: x["change"] or 0
+            [x for x in keyword_table if x["signal"] == "cooling" and x["count"] >= MOVER_MIN_COUNT],
+            key=lambda x: x["change"] or 0,
         )[:10],
         "rising_pairs": movers(pair_table),
         "top_pairs": pair_table[:20],
@@ -267,6 +315,7 @@ def main():
         "newcomers": newcomers[:15],
         "long_runners": long_runners[:10],
     }
+    report["auto_summary"] = auto_summary(report, rows)
     write_json(REPORT_PATH, report)
     print(f"report {day}: compared_with={prev_date}, history={len(hdates)} days, turnover={today['turnover']}")
 
