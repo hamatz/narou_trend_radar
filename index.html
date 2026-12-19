@@ -36,7 +36,9 @@
   h1 small { font-size: 12px; color: var(--muted); font-family: system-ui, sans-serif; margin-left: 8px; letter-spacing: 0; }
   .meta { color: var(--muted); font-size: 12px; }
   nav { max-width: 1120px; margin: 0 auto; padding: 0 20px; display: flex; gap: 4px; }
-  nav a { border: 0; padding: 8px 12px 9px; color: var(--muted); font-size: 14px; border-bottom: 2px solid transparent; }
+  nav { overflow-x: auto; scrollbar-width: none; }
+  nav a { border: 0; padding: 8px 12px 9px; color: var(--muted); font-size: 14px; border-bottom: 2px solid transparent; white-space: nowrap; }
+  @media (max-width: 520px) { nav a { padding: 8px 9px 9px; } nav a.about { font-size: 12px; } }
   nav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--ink); font-weight: 600; }
   nav a.about { margin-left: auto; font-size: 13px; }
 
@@ -138,6 +140,19 @@
   .months button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
   .album-title { font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif; font-size: 22px; margin: 0; }
 
+  /* map */
+  .map-layout { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 14px; align-items: start; }
+  @media (max-width: 860px) { .map-layout { grid-template-columns: minmax(0, 1fr); } }
+  .map-wrap { position: relative; }
+  .map-wrap canvas { display: block; width: 100%; border-radius: 6px; background: var(--surface); cursor: crosshair; }
+  .map-frame { font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif; font-size: 24px; margin: 0; font-variant-numeric: tabular-nums; }
+  .player { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+  .player input[type=range] { flex: 1; accent-color: var(--ink); }
+  .player .btn { min-width: 64px; }
+  .yearticks { position: relative; height: 16px; margin: 2px 0 0 74px; font-size: 10.5px; color: var(--muted); }
+  .yearticks span { position: absolute; transform: translateX(-50%); }
+  .legend-bar { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--muted); margin-top: 8px; }
+  .legend-bar .ramp { width: 140px; height: 8px; border-radius: 4px; }
   .about h3 { font-size: 14px; margin: 18px 0 6px; }
   .about p, .about li { font-size: 13px; }
 </style>
@@ -151,6 +166,7 @@
   <nav aria-label="画面">
     <a href="#today" data-view="today">今日</a>
     <a href="#trends" data-view="trends">推移</a>
+    <a href="#map" data-view="map">地図</a>
     <a href="#album" data-view="album">アルバム</a>
     <a href="#about" data-view="about" class="about">このページについて</a>
   </nav>
@@ -233,6 +249,37 @@
     </section>
   </main>
 
+  <!-- ============ 地図 ============ -->
+  <main id="view-map" data-view-panel="map" hidden>
+    <section class="card">
+      <div class="head">
+        <div><p class="map-frame" id="map-frame">–</p>
+          <p class="sub">よく一緒に付くキーワードほど近くに置いた地図に、その時期の日間ポイントの占有率を塗っています。言葉にカーソルを合わせると推移、クリックで「推移」に追加。</p></div>
+        <div class="seg" id="map-mode">
+          <button data-mode="share" aria-pressed="true">占有率</button>
+          <button data-mode="diff" aria-pressed="false">全期間平均との差</button>
+        </div>
+      </div>
+      <div class="map-layout">
+        <div>
+          <div class="map-wrap"><canvas id="map-canvas" role="img" aria-label="キーワードの地図と、その時期の熱さ"></canvas></div>
+          <div class="player">
+            <button class="btn" id="map-play">▶ 再生</button>
+            <input type="range" id="map-slider" min="0" max="0" value="0" step="1" aria-label="時期" />
+          </div>
+          <div class="yearticks" id="map-years"></div>
+          <div class="legend-bar" id="map-legend"></div>
+        </div>
+        <div>
+          <h3 id="map-list-title">この時期に熱い言葉</h3>
+          <p class="sub" id="map-list-sub" style="margin-bottom:6px"></p>
+          <div id="map-list"></div>
+          <p class="note" id="map-note"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
   <!-- ============ アルバム ============ -->
   <main id="view-album" data-view-panel="album" hidden>
     <section class="card">
@@ -271,6 +318,7 @@ let R = null;    // 今日のレポート
 let LT = null;   // 全期間（月次）
 let EV = null;   // 出来事 { years, months }
 let MD = null;   // アニメ・ドラマ { items, traces, sources }
+let KM = null;   // キーワードの地図 { words, xy, frames, share[frame][word] (×10000) }
 
 const tip = $("#tip");
 function showTip(html, evt) {
@@ -349,7 +397,8 @@ let albumMonth = null;
 function parseHash() {
   const h = decodeURIComponent(location.hash.slice(1));
   const [v, arg] = h.split("/");
-  const out = { view: ["today", "trends", "album", "about"].includes(v) ? v : "today" };
+  const out = { view: ["today", "trends", "map", "album", "about"].includes(v) ? v : "today" };
+  if (out.view === "map" && /^(\d{4}-\d{2}|recent)$/.test(arg || "")) out.frame = arg;
   if (out.view === "album" && /^\d{4}-\d{2}$/.test(arg || "")) out.month = arg;
   if (out.view === "trends" && arg) {
     const p = new URLSearchParams(arg);
@@ -373,9 +422,12 @@ function go(v, opts = {}) {
   } else if (v === "album") {
     if (opts.month) albumMonth = opts.month;
     renderAlbumView();
+  } else if (v === "map") {
+    renderMapView(opts.frame);
   } else {
     setHash(v);
   }
+  if (v !== "map") stopMap();
   if (!opts.keepScroll) scrollTo(0, 0);
 }
 $$("nav a").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); go(a.dataset.view); }));
@@ -744,6 +796,205 @@ function renderAlbum(m) {
   $$("#album tr.click").forEach((tr) => tr.addEventListener("click", () => go("trends", { keys: [tr.dataset.kw], range: "all" })));
 }
 
+// ================= 地図 =================
+const MAP = { frame: 0, mode: "share", playing: null, hover: -1, avg: null, vmax: { share: 1, diff: 1 }, labels: [], pts: [] };
+const MAP_GW = 150, MAP_GH = 105, MAP_SIGMA = 2.6;
+let MAP_KERNEL = null;
+
+function frameLabel(f) {
+  if (f === "recent") return KM.recent_range ? `直近30日（${md(KM.recent_range[0])}〜${md(KM.recent_range[1])}）` : "直近30日";
+  return jMonth(f);
+}
+function cssColor(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+function hexToRgb(h) { h = h.replace("#", ""); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; }
+
+function prepareMap() {
+  const nW = KM.words.length, nF = KM.frames.length;
+  // 全期間の平均（直近30日のコマは月と重複するので除く）
+  const months = KM.frames.map((f, i) => (f === "recent" ? -1 : i)).filter((i) => i >= 0);
+  MAP.avg = new Float32Array(nW);
+  months.forEach((i) => KM.share[i].forEach((v, j) => (MAP.avg[j] += v / months.length)));
+  // ぼかしの核
+  const R = Math.ceil(MAP_SIGMA * 3);
+  MAP_KERNEL = { R, w: [] };
+  for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) MAP_KERNEL.w.push(Math.exp(-(dx * dx + dy * dy) / (2 * MAP_SIGMA * MAP_SIGMA)));
+  // 色の上限は全コマ共通（再生中に色の意味が変わらないように）
+  let sMax = 0, dMax = 0;
+  for (let f = 0; f < nF; f += 3) {
+    const a = mapField(f, "share"), b = mapField(f, "diff");
+    sMax = Math.max(sMax, quantile(a, 0.999)); dMax = Math.max(dMax, quantile(b.map(Math.abs), 0.999));
+  }
+  MAP.vmax = { share: sMax || 1, diff: dMax || 1 };
+  const sl = $("#map-slider");
+  sl.max = nF - 1;
+  sl.addEventListener("input", () => { setMapFrame(Number(sl.value)); });
+  $("#map-play").addEventListener("click", () => (MAP.playing ? stopMap() : playMap()));
+  $("#map-mode").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    MAP.mode = b.dataset.mode;
+    $$("#map-mode button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+    drawMap();
+  });
+  const cv = $("#map-canvas");
+  cv.addEventListener("mousemove", (e) => mapHover(e));
+  cv.addEventListener("mouseleave", () => { MAP.hover = -1; hideTip(); drawMap(); });
+  cv.addEventListener("click", () => { if (MAP.hover >= 0) go("trends", { keys: [KM.words[MAP.hover]], range: "all" }); });
+  MAP.frame = nF - 1;
+}
+function quantile(arr, q) { const a = Array.from(arr).sort((x, y) => x - y); return a[Math.min(a.length - 1, Math.floor(q * a.length))]; }
+
+function mapField(f, mode) {
+  const g = new Float32Array(MAP_GW * MAP_GH), { R, w } = MAP_KERNEL, sh = KM.share[f];
+  for (let j = 0; j < KM.words.length; j++) {
+    const v = mode === "diff" ? sh[j] - MAP.avg[j] : sh[j];
+    if (!v) continue;
+    const cx = Math.round(KM.xy[j][0] * (MAP_GW - 1)), cy = Math.round((1 - KM.xy[j][1]) * (MAP_GH - 1));
+    let k = 0;
+    for (let dy = -R; dy <= R; dy++) {
+      const y = cy + dy;
+      for (let dx = -R; dx <= R; dx++, k++) {
+        const x = cx + dx;
+        if (x < 0 || y < 0 || x >= MAP_GW || y >= MAP_GH) continue;
+        g[y * MAP_GW + x] += v * w[k];
+      }
+    }
+  }
+  return g;
+}
+
+function setMapFrame(f) {
+  MAP.frame = f;
+  $("#map-slider").value = f;
+  if (view === "map") setHash(`map/${KM.frames[f]}`);
+  drawMap();
+}
+function playMap() {
+  if (MAP.frame >= KM.frames.length - 1) MAP.frame = 0;
+  $("#map-play").textContent = "❚❚ 停止";
+  MAP.playing = setInterval(() => {
+    if (MAP.frame >= KM.frames.length - 1) { stopMap(); return; }
+    setMapFrame(MAP.frame + 1);
+  }, 260);
+}
+function stopMap() {
+  if (MAP.playing) clearInterval(MAP.playing);
+  MAP.playing = null;
+  const b = $("#map-play"); if (b) b.textContent = "▶ 再生";
+}
+
+function renderMapView(frame) {
+  if (!KM) { $("#map-frame").textContent = "地図のデータがまだありません"; return; }
+  if (frame) { const i = KM.frames.indexOf(frame); if (i >= 0) MAP.frame = i; }
+  // 年の目盛り
+  const n = KM.frames.length;
+  $("#map-years").innerHTML = KM.frames.map((f, i) => (f.endsWith("-01") && Number(f.slice(0, 4)) % 2 === 0 ? `<span style="left:${(i / (n - 1)) * 100}%">${f.slice(0, 4)}</span>` : "")).join("");
+  $("#map-slider").value = MAP.frame;
+  setHash(`map/${KM.frames[MAP.frame]}`);
+  drawMap();
+}
+
+function drawMap() {
+  if (!KM || view !== "map") return;
+  const cv = $("#map-canvas"), wrap = cv.parentElement;
+  const W = wrap.clientWidth, H = Math.round(Math.min(W * 0.7, 620));
+  const dpr = window.devicePixelRatio || 1;
+  cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + "px";
+  const ctx = cv.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  const f = MAP.frame, mode = MAP.mode;
+  $("#map-frame").textContent = frameLabel(KM.frames[f]);
+
+  // 熱の場（小さな画像に描いてから拡大＝なめらかなぼかし）
+  const g = mapField(f, mode), vmax = MAP.vmax[mode];
+  const warm = hexToRgb(cssColor("--s2") || "#f47230"), cool = hexToRgb(cssColor("--s1") || "#257de0");
+  const off = document.createElement("canvas"); off.width = MAP_GW; off.height = MAP_GH;
+  const octx = off.getContext("2d"), img = octx.createImageData(MAP_GW, MAP_GH);
+  for (let i = 0; i < g.length; i++) {
+    let t = g[i] / vmax, c = warm;
+    if (mode === "diff" && t < 0) { c = cool; t = -t; }
+    t = Math.min(1, t);
+    let a = mode === "share" ? Math.pow(t, 0.7) : Math.pow(t, 0.8);
+    if (a < 0.04) a = 0;  // ごく薄い部分は切る（拡大時に色が暗く丸められて、にじみになるため）
+    img.data[i * 4] = c[0]; img.data[i * 4 + 1] = c[1]; img.data[i * 4 + 2] = c[2]; img.data[i * 4 + 3] = Math.round(a * 235);
+  }
+  octx.putImageData(img, 0, 0);
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(off, 0, 0, W, H);
+
+  // 言葉の点
+  const pad = 6;
+  MAP.pts = KM.xy.map(([x, y]) => [pad + x * (W - 2 * pad), pad + (1 - y) * (H - 2 * pad)]);
+  ctx.fillStyle = cssColor("--faint");
+  MAP.pts.forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 1.6, 0, 7); ctx.fill(); });
+
+  // ラベル: その時期に熱い言葉（占有率 × 平均からの伸び）を、重ならないように
+  const sh = KM.share[f];
+  const score = KM.words.map((_, j) => {
+    const s = sh[j], a = MAP.avg[j];
+    return mode === "diff" ? s - a : s * Math.log((s + 20) / (a + 20) + 1);
+  });
+  const order = score.map((v, j) => [v, j]).filter(([v]) => v > 0).sort((a, b) => b[0] - a[0]).map(([, j]) => j);
+  const placed = [];
+  ctx.font = `12px system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif`;
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  const ink = cssColor("--ink"), surf = cssColor("--surface");
+  for (const j of order) {
+    if (placed.length >= 16) break;
+    const [x, y] = MAP.pts[j], tw = ctx.measureText(KM.words[j]).width + 8, th = 17;
+    const box = [x - tw / 2, y - th / 2 - 10, tw, th];
+    if (box[0] < 0 || box[0] + tw > W || box[1] < 0) continue;
+    if (placed.some((b) => !(box[0] + box[2] < b[0] || b[0] + b[2] < box[0] || box[1] + box[3] < b[1] || b[1] + b[3] < box[1]))) continue;
+    placed.push(box);
+    ctx.globalAlpha = 0.82; ctx.fillStyle = surf; ctx.beginPath(); ctx.roundRect(box[0], box[1], box[2], box[3], 4); ctx.fill(); ctx.globalAlpha = 1;
+    ctx.fillStyle = ink; ctx.fillText(KM.words[j], x, y - 10);
+    ctx.beginPath(); ctx.arc(x, y, 2.6, 0, 7); ctx.fill();
+  }
+  // カーソル位置の言葉
+  if (MAP.hover >= 0) {
+    const [x, y] = MAP.pts[MAP.hover];
+    ctx.strokeStyle = ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 6, 0, 7); ctx.stroke();
+  }
+  renderMapList(order, score);
+  renderMapLegend();
+}
+
+function renderMapLegend() {
+  const warm = cssColor("--s2"), cool = cssColor("--s1");
+  $("#map-legend").innerHTML = MAP.mode === "share"
+    ? `<span>占有率</span><span class="ramp" style="background:linear-gradient(90deg, transparent, ${warm})"></span><span>高い</span>`
+    : `<span>平均より冷えた</span><span class="ramp" style="background:linear-gradient(90deg, ${cool}, transparent, ${warm})"></span><span>平均より熱い</span>`;
+}
+
+function renderMapList(order, score) {
+  const f = MAP.frame, sh = KM.share[f];
+  const pct2 = (v) => (v / 100).toFixed(1) + "%";
+  const rows = order.slice(0, 10);
+  $("#map-list-title").textContent = MAP.mode === "share" ? "この時期に熱い言葉" : "平均より熱い言葉";
+  $("#map-list-sub").textContent = MAP.mode === "share" ? "占有率が大きく、全期間平均より伸びているもの" : "全期間平均からの増え幅が大きいもの";
+  $("#map-list").innerHTML = rows.length ? `<table><thead><tr><th>言葉</th><th class="num">占有率</th><th class="num">平均</th></tr></thead><tbody>${rows.map((j) => `<tr class="click" data-j="${j}">
+      <td>${esc(KM.words[j])}</td><td class="num">${pct2(sh[j])}</td><td class="num sig">${pct2(MAP.avg[j])}</td></tr>`).join("")}</tbody></table>` : `<div class="empty">該当なし</div>`;
+  $$("#map-list tr.click").forEach((tr) => {
+    tr.addEventListener("click", () => go("trends", { keys: [KM.words[Number(tr.dataset.j)]], range: "all" }));
+    tr.addEventListener("mouseenter", () => { MAP.hover = Number(tr.dataset.j); drawMap(); });
+    tr.addEventListener("mouseleave", () => { MAP.hover = -1; drawMap(); });
+  });
+  $("#map-note").textContent = `${KM.words.length}語。配置は${KM.layout_generated_at.slice(0, 10)}に計算。軸に意味はなく、近い言葉ほど同じ作品に付きやすいことを表します。`;
+}
+
+function mapHover(e) {
+  const r = e.target.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  let best = -1, bd = 14 * 14;
+  MAP.pts.forEach(([px, py], j) => { const d = (px - x) ** 2 + (py - y) ** 2; if (d < bd) { bd = d; best = j; } });
+  if (best !== MAP.hover) { MAP.hover = best; drawMap(); }
+  if (best < 0) { hideTip(); return; }
+  const series = KM.share.map((row, i) => (KM.frames[i] === "recent" ? null : row[best] / 10000));
+  const months = KM.frames.filter((f) => f !== "recent");
+  showTip(`<div><b>${esc(KM.words[best])}</b>　${frameLabel(KM.frames[MAP.frame])} ${(KM.share[MAP.frame][best] / 100).toFixed(1)}%（全期間平均 ${(MAP.avg[best] / 100).toFixed(1)}%）</div>
+    ${sparkline(series.filter((v) => v !== null), { w: 220, h: 40 })}
+    <div class="sig">${months[0]}〜${months[months.length - 1]}の占有率・クリックで「推移」に追加</div>`, e);
+}
+
 // ================= このページについて =================
 function renderAbout() {
   const ev = EV ? Object.keys(EV.years).sort() : [];
@@ -752,11 +1003,17 @@ function renderAbout() {
     <h3>画面</h3><ul>
       <li><b>今日</b>: 昨日からの変化。まとめは数値から決まった書き方で作る要約で、AIの解説があるときはそちらを表示します。</li>
       <li><b>推移</b>: キーワードや市場の形の長期の動き。同じ時間軸に、なろう原作アニメの放送本数と、その時期の出来事を重ねられます。</li>
+      <li><b>地図</b>: キーワードを「よく一緒に付くものほど近く」に並べた地図に、時期ごとの占有率を塗ったもの。熱の移り変わりを再生できます。</li>
       <li><b>アルバム</b>: 月ごとの「なろう」と世の中の様子。</li></ul>
     <h3>指標の読み方</h3><ul>
       <li>占有率: そのキーワードを含む作品の日間ポイント合計 ÷ 全体。1作品に複数のキーワードが付くので、合計は100%を超えます。</li>
       <li>上昇・減速: 直近3日の平均占有率を、その前7日と比べて25%以上伸びた／20%以上落ちたもの（5作品以上）。</li>
       <li>飽和気味: 作品数は減っていないのに、1作あたりの日間ポイントが15%以上落ちたもの。</li></ul>
+    <h3>キーワードの地図の作り方</h3><ul>
+      <li>全期間の占有率が大きいキーワード約500語（20人以上の作者が使っているものに限る）と、直近3か月に目立つ言葉を選びます。</li>
+      <li>作品ごとに一緒に付いているキーワードの組を数え、共起の強さ（PPMI）から各言葉を数値の並び（ベクトル）にし、t-SNE で2次元に並べます。近い言葉ほど同じ作品に付きやすい、という意味で、縦横の軸自体に意味はありません。</li>
+      <li>配置は週1回計算します。すでに置かれた言葉は動かさず、新しい言葉は似た言葉の近くに置き足すので、時期を動かしても地図そのものは変わりません。</li>
+      <li>色は、その時期の各言葉の占有率を地図上でぼかして重ねたものです。「全期間平均との差」では、平均より熱い場所が暖色、冷えた場所が寒色になります。</li></ul>
     <h3>データと注意</h3><ul>
       <li>なろう: 公式API（ランキングAPI・小説API）。作品のキーワード・ジャンルは取得時点のもので、当時から書き換えられている場合があります。削除・非公開の作品は集計から外れるため、古い時期ほど残った作品に偏ります。書籍化・コンテスト関連のタグは集計から除外しています。</li>
       ${ev.length ? `<li>出来事: Wikipedia日本語版の各年のページ「YYYY年の日本」（${ev[0]}〜${ev[ev.length - 1]}年）の「できごと」節を、選別・要約せずに機械的に抜き出したもの。年によって記載の細かさが違います（最近の年ほど件数が多い）。今年の漢字・新語流行語大賞は同ページから。CC BY-SA 4.0。</li>` : ""}
@@ -768,14 +1025,15 @@ function renderAbout() {
 
 // ================= 起動 =================
 let rt;
-addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (R && view === "trends") renderTrends(); }, 150); });
+addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (R && view === "trends") renderTrends(); if (KM && view === "map") drawMap(); }, 150); });
 
 (async () => {
   R = await getJSON("./data/latest_report.json");
   if (!R) { $("#meta").textContent = "データがまだありません。Actions のワークフローを一度実行してください。"; return; }
   renderMeta(); renderToday(); fillKwOptions(); renderAbout();
   const h = parseHash(); go(h.view, { ...h, keepScroll: true });
-  [LT, EV, MD] = await Promise.all([getJSON("./data/longterm.json"), getJSON("./data/events.json"), getJSON("./data/media.json")]);
+  [LT, EV, MD, KM] = await Promise.all([getJSON("./data/longterm.json"), getJSON("./data/events.json"), getJSON("./data/media.json"), getJSON("./data/kwmap.json")]);
+  if (KM) prepareMap();
   if (LT && (!LT.months || LT.months.length < 2)) LT = null;
   fillKwOptions(); renderAbout();
   const h2 = parseHash(); go(h2.view, { ...h2, keepScroll: true });

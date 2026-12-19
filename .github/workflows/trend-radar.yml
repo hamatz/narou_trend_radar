@@ -7,7 +7,7 @@ on:
   push:
     branches: [main]
     # ダッシュボードを直したとき・手元で過去分を取り込んで push したときは再デプロイだけ行う
-    paths: ["index.html", "data/longterm.json", "data/events/**", "data/media/**"]
+    paths: ["index.html", "data/longterm.json", "data/events/**", "data/media/**", "data/map/**"]
 
 permissions:
   contents: write
@@ -50,6 +50,16 @@ jobs:
       - name: Update anime / drama schedules (Wikipedia)
         continue-on-error: true
         run: python scripts/media.py
+
+      - name: Keyword map layout (weekly)
+        continue-on-error: true
+        run: |
+          if python scripts/kwmap.py --needs-layout; then
+            pip install --quiet scikit-learn
+            python scripts/kwmap.py --layout
+          else
+            echo "layout is fresh"
+          fi
 
       - name: Analyze
         run: python scripts/analyze.py
@@ -95,6 +105,7 @@ jobs:
           [ -d data/insights ] && cp -r data/insights _site/data/ || true
           python3 scripts/events.py --bundle _site/data/events.json || echo "no events"
           python3 scripts/media.py --bundle _site/data/media.json || echo "no media"
+          python3 scripts/kwmap.py --bundle _site/data/kwmap.json || echo "no kwmap"
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
