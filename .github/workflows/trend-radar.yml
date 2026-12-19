@@ -1,0 +1,86 @@
+name: Narou Trend Radar
+
+on:
+  schedule:
+    - cron: "17 22 * * *"   # UTC 22:17 = JST 07:17（毎日）
+  workflow_dispatch:         # 手動実行ボタン
+  push:
+    branches: [main]
+    paths: ["index.html"]    # ダッシュボードを直したときは再デプロイだけ行う
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: trend-radar
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch from Narou API
+        run: python scripts/fetch.py
+
+      - name: Analyze time series
+        run: python scripts/analyze.py
+
+      - name: LLM insight (optional)
+        if: env.GEMINI_API_KEY != ''
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+        run: |
+          pip install --quiet google-genai pydantic
+          python scripts/llm_insight.py
+
+      - name: Commit data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --cached --quiet; then
+            echo "No changes."
+          else
+            git commit -m "data: $(TZ=Asia/Tokyo date +%F) snapshot"
+            git push
+          fi
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+
+  deploy:
+    needs: collect
+    if: always() && (needs.collect.result == 'success' || needs.collect.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main   # collect が push した最新を取る
+
+      - name: Build site
+        run: |
+          mkdir -p _site/data
+          cp index.html _site/
+          cp data/latest_report.json _site/data/ 2>/dev/null || echo "no report yet"
+          [ -d data/insights ] && cp -r data/insights _site/data/ || true
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

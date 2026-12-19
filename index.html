@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Narou Trend Radar</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f7f5f0;
+    --surface: #ffffff;
+    --ink: #191919;
+    --muted: #666666;
+    --faint: #9a958c;
+    --line: #e6e1d6;
+    --grid: #eeeae2;
+    --accent: #257de0;
+    --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600;
+    --up: #1f7a35; --down: #b3261e;
+    --chip: #f1eee7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --bg: #121212; --surface: #1c1c1c; --ink: #efefef; --muted: #a5a5a5; --faint: #777;
+      --line: #2e2e2e; --grid: #262626; --accent: #338ced;
+      --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05;
+      --up: #4cc46a; --down: #f07a72; --chip: #262626;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    font-size: 14px; line-height: 1.6; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 64px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline;
+    gap: 8px; border-bottom: 2px solid var(--ink); padding-bottom: 10px; margin-bottom: 24px; }
+  h1 { margin: 0; font-size: 22px; letter-spacing: .02em; font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif; }
+  h1 small { font-size: 13px; color: var(--muted); font-family: system-ui, sans-serif; margin-left: 8px; letter-spacing: 0; }
+  .meta { color: var(--muted); font-size: 12.5px; }
+  h2 { font-size: 15px; margin: 0 0 4px; }
+  .sub { color: var(--muted); font-size: 12px; margin: 0 0 12px; }
+  section { margin-bottom: 28px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; }
+  .grid { display: grid; gap: 14px; }
+  .g4 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  .g3 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .g2 { grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); }
+  @media (max-width: 520px) { .g2 { grid-template-columns: 1fr; } }
+
+  /* briefing */
+  .brief h2 { font-size: 19px; font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif; margin-bottom: 8px; }
+  .brief p { margin: 0 0 12px; }
+  .clusters { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin: 14px 0; }
+  .cluster { border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; }
+  .cluster b { display: block; margin-bottom: 2px; }
+  .cluster .why { color: var(--muted); font-size: 12.5px; }
+  .picks { margin: 6px 0 0; padding-left: 18px; }
+  .picks li { margin-bottom: 4px; }
+  .note { color: var(--faint); font-size: 11.5px; margin-top: 10px; }
+
+  /* tiles */
+  .tile .label { color: var(--muted); font-size: 12px; }
+  .tile .value { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.3; }
+  .tile .delta { font-size: 12px; color: var(--muted); }
+
+  /* tables */
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th { text-align: left; font-weight: 500; color: var(--muted); font-size: 12px; padding: 6px 8px;
+    border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td { padding: 7px 8px; border-bottom: 1px solid var(--grid); vertical-align: middle; }
+  tr:last-child td { border-bottom: 0; }
+  .num { text-align: right; white-space: nowrap; }
+  .up { color: var(--up); } .down { color: var(--down); }
+  .kwrow { cursor: pointer; }
+  .kwrow:hover td { background: var(--chip); }
+  .kwrow.on td:first-child { box-shadow: inset 3px 0 0 var(--sel, var(--accent)); }
+  .empty { color: var(--faint); font-size: 12.5px; padding: 8px 0; }
+
+  .badge { display: inline-block; font-size: 11px; padding: 0 6px; border-radius: 4px; background: var(--chip);
+    color: var(--muted); margin-right: 4px; white-space: nowrap; }
+  .sig { font-size: 11.5px; white-space: nowrap; color: var(--muted); }
+  a { color: inherit; text-decoration: none; border-bottom: 1px solid var(--line); }
+  a:hover { border-bottom-color: var(--accent); }
+  .writer { display: block; color: var(--muted); font-size: 12px; }
+  .kws { color: var(--faint); font-size: 11.5px; }
+
+  /* tabs & controls */
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+  .tabs button, .btn { font: inherit; font-size: 13px; border: 1px solid var(--line); background: var(--surface);
+    color: var(--ink); padding: 4px 12px; border-radius: 6px; cursor: pointer; }
+  .tabs button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+  input[type="search"] { font: inherit; font-size: 13px; padding: 4px 10px; border: 1px solid var(--line);
+    border-radius: 6px; background: var(--surface); color: var(--ink); min-width: 220px; }
+
+  /* charts */
+  .chart { position: relative; }
+  .chart svg { display: block; width: 100%; overflow: visible; }
+  .axis text { fill: var(--muted); font-size: 11px; }
+  .gridline { stroke: var(--grid); }
+  .tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--line);
+    border-radius: 6px; padding: 6px 9px; font-size: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.12);
+    white-space: nowrap; display: none; z-index: 5; }
+  .tip .row { display: flex; align-items: center; gap: 6px; }
+  .sw { width: 10px; height: 3px; border-radius: 2px; display: inline-block; }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .spark { display: block; }
+  .bar { height: 6px; border-radius: 3px; background: var(--accent); min-width: 2px; }
+  .scroll { overflow-x: auto; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Narou Trend Radar <small>小説家になろう 定点観測</small></h1>
+    <div class="meta" id="meta">読み込み中…</div>
+  </header>
+
+  <section id="brief-sec" hidden>
+    <div class="card brief" id="brief"></div>
+  </section>
+
+  <section>
+    <div class="grid g4" id="tiles"></div>
+  </section>
+
+  <section>
+    <h2>キーワードの勢い</h2>
+    <p class="sub">直近3日の「日間ポイントに占める割合」を、その前7日間と比べています。行をクリックすると下のグラフに追加されます（最大4つ）。</p>
+    <div class="grid g3" id="kw-lists"></div>
+  </section>
+
+  <section>
+    <div class="card">
+      <h2>キーワード推移</h2>
+      <p class="sub">各キーワードを含む作品の日間ポイント合計 ÷ 全体の日間ポイント合計</p>
+      <div class="chart" id="kw-chart"></div>
+      <div class="legend" id="kw-legend"></div>
+    </div>
+  </section>
+
+  <section class="grid g2">
+    <div class="card">
+      <h2>伸びている組み合わせ</h2>
+      <p class="sub">同じ作品に付いているキーワードの組（5作品以上）</p>
+      <div id="pairs"></div>
+    </div>
+    <div class="card">
+      <h2>ジャンル</h2>
+      <p class="sub">日間ポイントの占有率と推移</p>
+      <div id="genres"></div>
+    </div>
+  </section>
+
+  <section class="grid g2">
+    <div class="card">
+      <h2>上位100作の入れ替わり率</h2>
+      <p class="sub">前日の上位100に居なかった作品の割合</p>
+      <div class="chart" id="turnover-chart"></div>
+    </div>
+    <div class="card">
+      <h2>上位10作の占有率</h2>
+      <p class="sub">上位10作が日間ポイント全体に占める割合（高いほど一極集中）</p>
+      <div class="chart" id="conc-chart"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <h2>作品</h2>
+      <div class="controls">
+        <div class="tabs" id="tabs">
+          <button data-tab="novels" aria-pressed="true">日間上位</button>
+          <button data-tab="risers" aria-pressed="false">急加速</button>
+          <button data-tab="newcomers" aria-pressed="false">新顔</button>
+          <button data-tab="long_runners" aria-pressed="false">ロングラン</button>
+        </div>
+        <input type="search" id="q" placeholder="タイトル・作者・キーワードで絞り込み" />
+      </div>
+      <div class="scroll"><table id="novel-table"></table></div>
+    </div>
+  </section>
+
+  <p class="note">データ: 小説家になろう 公式API（日間ポイント上位300作品）。GitHub Actions で毎日自動更新。</p>
+</div>
+
+<div class="tip" id="tip"></div>
+
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = (n) => (n == null ? "–" : Number(n).toLocaleString("ja-JP"));
+const pct = (v, d = 1) => (v == null ? "–" : (v * 100).toFixed(d) + "%");
+const signed = (n) => (n == null ? "–" : (n > 0 ? "+" : n < 0 ? "−" : "±") + Math.abs(n).toLocaleString("ja-JP"));
+const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const SERIES = ["--s1", "--s2", "--s3", "--s4"];
+const SIGNAL = {
+  rising: "↑ 上昇", new: "✦ 新登場", saturating: "→ 飽和気味", cooling: "↓ 減速",
+  stable: "· 横ばい", unknown: "· 履歴不足", mutant: "✦ 変異種",
+};
+const novelUrl = (code) => `https://ncode.syosetu.com/${code.toLowerCase()}/`;
+const md = (d) => d.slice(5).replace("-", "/");
+
+let R = null;
+let selected = [];   // キーワード推移に出すキーワード（色は選択順で固定）
+let tab = "novels";
+
+// ---------- チャート部品 ----------
+const tip = $("#tip");
+function showTip(html, evt) {
+  tip.innerHTML = html;
+  tip.style.display = "block";
+  const pad = 14, w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = evt.pageX + pad, y = evt.pageY + pad;
+  if (x + w > window.scrollX + innerWidth - 8) x = evt.pageX - w - pad;
+  if (y + h > window.scrollY + innerHeight - 8) y = evt.pageY - h - pad;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+const hideTip = () => (tip.style.display = "none");
+
+function sparkline(values, { w = 96, h = 24, invert = false, color = "--accent" } = {}) {
+  const pts = values.map((v, i) => [i, v]).filter(([, v]) => v != null);
+  if (pts.length < 2) return `<svg class="spark" width="${w}" height="${h}"></svg>`;
+  const vs = pts.map((p) => p[1]);
+  let lo = Math.min(...vs), hi = Math.max(...vs);
+  if (hi === lo) { hi += 1; lo -= 1; }
+  const n = values.length - 1 || 1;
+  const X = (i) => 2 + (i / n) * (w - 4);
+  const Y = (v) => { const t = (v - lo) / (hi - lo); return 2 + (invert ? t : 1 - t) * (h - 4); };
+  // 欠測で線を切る
+  let d = "", prev = null;
+  values.forEach((v, i) => {
+    if (v == null) { prev = null; return; }
+    d += (prev == null ? "M" : "L") + X(i).toFixed(1) + " " + Y(v).toFixed(1);
+    prev = v;
+  });
+  const [li, lv] = pts[pts.length - 1];
+  return `<svg class="spark" width="${w}" height="${h}" aria-hidden="true">
+    <path d="${d}" fill="none" stroke="var(${color})" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${X(li)}" cy="${Y(lv)}" r="2.2" fill="var(${color})"/></svg>`;
+}
+
+function lineChart(el, { dates, series, yFormat = (v) => v, height = 220, yMin = null }) {
+  el.innerHTML = "";
+  const W = el.clientWidth || 600, H = height;
+  const m = { t: 10, r: 16, b: 24, l: 48 };
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const all = series.flatMap((s) => s.values).filter((v) => v != null);
+  if (!dates.length || !all.length) { el.innerHTML = `<div class="empty">まだ履歴がありません（2日目以降に表示されます）</div>`; return; }
+  let lo = yMin != null ? yMin : Math.min(...all), hi = Math.max(...all);
+  if (hi === lo) hi = lo + (hi || 1);
+  const span = hi - lo; hi += span * 0.08; if (yMin == null) lo = Math.max(0, lo - span * 0.08);
+  const n = Math.max(dates.length - 1, 1);
+  const X = (i) => m.l + (dates.length === 1 ? iw / 2 : (i / n) * iw);
+  const Y = (v) => m.t + (1 - (v - lo) / (hi - lo)) * ih;
+  const ticks = 4;
+  let g = "";
+  for (let k = 0; k <= ticks; k++) {
+    const v = lo + ((hi - lo) * k) / ticks, y = Y(v);
+    g += `<line class="gridline" x1="${m.l}" x2="${W - m.r}" y1="${y}" y2="${y}"/>
+          <text x="${m.l - 6}" y="${y + 4}" text-anchor="end">${esc(yFormat(v))}</text>`;
+  }
+  const step = Math.max(1, Math.ceil(dates.length / 7));
+  dates.forEach((d, i) => {
+    if (i % step === 0 || i === dates.length - 1)
+      g += `<text x="${X(i)}" y="${H - 6}" text-anchor="middle">${md(d)}</text>`;
+  });
+  let paths = "";
+  series.forEach((s) => {
+    let d = "", pen = false;
+    s.values.forEach((v, i) => {
+      if (v == null) { pen = false; return; }
+      d += (pen ? "L" : "M") + X(i).toFixed(1) + " " + Y(v).toFixed(1); pen = true;
+    });
+    paths += `<path d="${d}" fill="none" stroke="var(${s.color})" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    s.values.forEach((v, i) => { if (v != null && dates.length <= 2) paths += `<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="var(${s.color})" stroke="var(--surface)" stroke-width="2"/>`; });
+  });
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img">
+      <g class="axis">${g}</g>${paths}
+      <line id="xh" y1="${m.t}" y2="${m.t + ih}" stroke="var(--faint)" stroke-dasharray="3 3" visibility="hidden"/>
+      <g id="dots"></g>
+      <rect x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent"/></svg>`;
+  const svg = $("svg", el), xh = $("#xh", el), dots = $("#dots", el), hit = $("rect", el);
+  hit.addEventListener("mousemove", (e) => {
+    const r = svg.getBoundingClientRect();
+    const px = ((e.clientX - r.left) / r.width) * W;
+    const i = Math.max(0, Math.min(dates.length - 1, Math.round(((px - m.l) / iw) * n)));
+    xh.setAttribute("x1", X(i)); xh.setAttribute("x2", X(i)); xh.setAttribute("visibility", "visible");
+    dots.innerHTML = series.map((s) => s.values[i] == null ? "" :
+      `<circle cx="${X(i)}" cy="${Y(s.values[i])}" r="4" fill="var(${s.color})" stroke="var(--surface)" stroke-width="2"/>`).join("");
+    showTip(`<div>${esc(dates[i])}</div>` + series.map((s) =>
+      `<div class="row"><span class="sw" style="background:var(${s.color})"></span>${esc(s.name)}<b style="margin-left:auto;padding-left:10px">${esc(s.values[i] == null ? "–" : yFormat(s.values[i]))}</b></div>`).join(""), e);
+  });
+  hit.addEventListener("mouseleave", () => { xh.setAttribute("visibility", "hidden"); dots.innerHTML = ""; hideTip(); });
+}
+
+// ---------- 描画 ----------
+function renderMeta() {
+  const cmp = R.compared_with ? `比較: ${R.compared_with}` : "初回スナップショット";
+  $("#meta").textContent = `集計日 ${R.date}（${cmp}）・履歴 ${R.days_of_history} 日・更新 ${R.generated_at.replace("T", " ").slice(0, 16)}`;
+}
+
+function renderBrief() {
+  const b = R.llm_insight;
+  if (!b) return;
+  $("#brief-sec").hidden = false;
+  const byCode = Object.fromEntries([...R.novels, ...R.risers, ...R.newcomers].map((n) => [n.ncode, n]));
+  const link = (c) => byCode[c] ? `<a href="${novelUrl(c)}" target="_blank" rel="noopener">${esc(byCode[c].title)}</a>` : esc(c);
+  $("#brief").innerHTML = `
+    <h2>${esc(b.headline)}</h2>
+    <p>${esc(b.briefing)}</p>
+    <div class="clusters">${(b.clusters || []).map((c) => `
+      <div class="cluster">
+        <span class="sig">${esc(SIGNAL[c.signal] || c.signal)}</span>
+        <b>${esc(c.theme)}</b>
+        <div class="why">${esc(c.reason)}</div>
+        <div class="kws">${(c.keywords || []).map(esc).join(" / ")}</div>
+        ${(c.evidence_ncodes || []).length ? `<div class="kws">根拠: ${c.evidence_ncodes.slice(0, 3).map(link).join("、")}</div>` : ""}
+      </div>`).join("")}</div>
+    ${(b.picks || []).length ? `<div class="sub" style="margin:0">注目作品</div>
+      <ul class="picks">${b.picks.map((p) => `<li><span class="badge">${esc(p.label)}</span>${link(p.ncode)} — ${esc(p.comment)}</li>`).join("")}</ul>` : ""}
+    ${b.watch_next ? `<p style="margin-top:10px"><b>次に見るところ:</b> ${esc(b.watch_next)}</p>` : ""}
+    <div class="note">AIによる解釈です（${esc(b._meta?.model || "")}）。数値は下の集計を正としてください。</div>`;
+}
+
+function renderTiles() {
+  const s = R.summary, sr = R.series;
+  const prevOf = (arr) => (arr.length >= 2 ? arr[arr.length - 2] : null);
+  const tile = (label, value, arr, deltaText) => `
+    <div class="card tile">
+      <div class="label">${label}</div>
+      <div class="value">${value}</div>
+      <div style="display:flex;justify-content:space-between;align-items:end">
+        <span class="delta">${deltaText}</span>${sparkline(arr, { w: 100, h: 26 })}
+      </div>
+    </div>`;
+  const dPct = (arr) => { const p = prevOf(arr), c = arr[arr.length - 1]; return p == null || c == null ? "前日比 –" : `前日比 ${((c - p) * 100 >= 0 ? "+" : "−")}${Math.abs((c - p) * 100).toFixed(1)}pt`; };
+  const dNum = (arr) => { const p = prevOf(arr), c = arr[arr.length - 1]; return p == null || c == null ? "前日比 –" : `前日比 ${signed(c - p)}`; };
+  $("#tiles").innerHTML =
+    tile("上位100作の入れ替わり率", pct(s.turnover), sr.turnover, dPct(sr.turnover)) +
+    tile("新しくランク入りした作品", s.new_entries == null ? "–" : `${s.new_entries}<small style="font-size:13px;color:var(--muted)"> / ${s.n}</small>`, sr.new_entries, dNum(sr.new_entries)) +
+    tile("上位10作の占有率", pct(s.top10_share), sr.top10_share, dPct(sr.top10_share)) +
+    tile("日間ポイント合計（上位300）", fmt(s.total_dp), sr.total_dp, dNum(sr.total_dp));
+}
+
+function kwTable(rows, emptyText) {
+  if (!rows.length) return `<div class="empty">${emptyText}</div>`;
+  return `<table><thead><tr><th>キーワード</th><th class="num">作品数</th><th class="num">占有率</th><th class="num">変化</th><th>推移</th></tr></thead><tbody>
+    ${rows.map((k) => `<tr class="kwrow" data-kw="${esc(k.key)}">
+      <td>${esc(k.key)}<div class="sig">${esc(SIGNAL[k.signal] || "")}</div></td>
+      <td class="num">${k.count}</td>
+      <td class="num">${pct(k.share)}</td>
+      <td class="num ${k.change > 0 ? "up" : k.change < 0 ? "down" : ""}">${k.change == null ? "–" : (k.change > 0 ? "+" : "") + Math.round(k.change * 100) + "%"}</td>
+      <td>${sparkline(k.spark.slice(-30), { w: 80, h: 22 })}</td></tr>`).join("")}
+  </tbody></table>`;
+}
+
+function renderKeywords() {
+  const short = R.days_of_history < 4 ? "（履歴が4日分たまると判定が安定します）" : "";
+  $("#kw-lists").innerHTML = `
+    <div class="card"><h2>上昇・新登場</h2><p class="sub">占有率が25%以上伸びた／新たに現れた${short}</p>${kwTable(R.rising_keywords, "該当なし（履歴が貯まると表示されます）")}</div>
+    <div class="card"><h2>飽和の兆候</h2><p class="sub">作品数は減っていないのに1作あたりの伸びが15%以上落ちた</p>${kwTable(R.saturating_keywords, "該当なし")}</div>
+    <div class="card"><h2>減速</h2><p class="sub">占有率が20%以上落ちた</p>${kwTable(R.cooling_keywords, "該当なし")}</div>`;
+  if (!selected.length) {
+    const seed = (R.rising_keywords.length ? R.rising_keywords : R.keywords).slice(0, 3);
+    selected = seed.map((k) => k.key);
+  }
+  document.querySelectorAll(".kwrow").forEach((tr) => tr.addEventListener("click", () => toggleKw(tr.dataset.kw)));
+  markSelected();
+}
+
+function toggleKw(kw) {
+  if (selected.includes(kw)) selected = selected.filter((k) => k !== kw);
+  else { if (selected.length >= 4) selected.shift(); selected.push(kw); }
+  markSelected(); renderKwChart();
+}
+function markSelected() {
+  document.querySelectorAll(".kwrow").forEach((tr) => {
+    const i = selected.indexOf(tr.dataset.kw);
+    tr.classList.toggle("on", i >= 0);
+    tr.style.setProperty("--sel", i >= 0 ? `var(${SERIES[i]})` : "");
+  });
+}
+
+function findKw(key) {
+  return [...R.keywords, ...R.rising_keywords, ...R.cooling_keywords, ...R.saturating_keywords].find((k) => k.key === key);
+}
+function renderKwChart() {
+  const dates = R.series.dates;
+  const series = selected.map((k, i) => {
+    const row = findKw(k);
+    const vals = row ? row.spark : dates.map(() => null);
+    return { name: k, values: vals.slice(-dates.length), color: SERIES[i] };
+  });
+  lineChart($("#kw-chart"), { dates, series, yFormat: (v) => (v * 100).toFixed(1) + "%", height: 240 });
+  $("#kw-legend").innerHTML = series.length
+    ? series.map((s) => `<span><span class="sw" style="background:var(${s.color})"></span>${esc(s.name)}</span>`).join("")
+    : `<span>上の表のキーワードをクリックしてください</span>`;
+}
+
+function renderPairs() {
+  const rows = R.rising_pairs.length ? R.rising_pairs : R.top_pairs.slice(0, 10);
+  const title = R.rising_pairs.length ? "" : `<div class="sub">上昇中の組はまだありません。占有率の大きい組を表示しています。</div>`;
+  $("#pairs").innerHTML = title + kwTable(rows.slice(0, 10), "該当なし");
+  $("#pairs").querySelectorAll(".kwrow").forEach((tr) => tr.classList.remove("kwrow"));
+}
+
+function renderGenres() {
+  const rows = R.genres.slice(0, 10);
+  const max = Math.max(...rows.map((g) => g.share), 0.0001);
+  $("#genres").innerHTML = `<table><thead><tr><th>ジャンル</th><th class="num">作品数</th><th style="width:30%">占有率</th><th>推移</th></tr></thead><tbody>
+    ${rows.map((g) => `<tr><td>${esc(g.name)}</td><td class="num">${g.count}</td>
+      <td><div style="display:flex;align-items:center;gap:8px"><div class="bar" style="width:${(g.share / max) * 100}%"></div><span class="num" style="font-size:12px">${pct(g.share)}</span></div></td>
+      <td>${sparkline(g.spark.slice(-30), { w: 80, h: 22 })}</td></tr>`).join("")}</tbody></table>`;
+}
+
+function renderMarket() {
+  const d = R.series.dates;
+  lineChart($("#turnover-chart"), { dates: d, series: [{ name: "入れ替わり率", values: R.series.turnover, color: "--s1" }], yFormat: (v) => (v * 100).toFixed(0) + "%", height: 180, yMin: 0 });
+  lineChart($("#conc-chart"), { dates: d, series: [{ name: "上位10作の占有率", values: R.series.top10_share, color: "--s1" }], yFormat: (v) => (v * 100).toFixed(0) + "%", height: 180, yMin: 0 });
+}
+
+function rankCell(n) {
+  if (n.prev_rank == null) return `<span class="badge">NEW</span>`;
+  const d = n.prev_rank - n.rank;
+  if (d === 0) return `<span class="sig">±0</span>`;
+  return `<span class="${d > 0 ? "up" : "down"}">${d > 0 ? "↑" : "↓"}${Math.abs(d)}</span>`;
+}
+
+function renderNovels() {
+  const q = $("#q").value.trim().toLowerCase();
+  let rows = R[tab] || [];
+  if (q) rows = rows.filter((n) => (n.title + " " + n.writer + " " + n.keywords.join(" ")).toLowerCase().includes(q));
+  $("#novel-table").innerHTML = `<thead><tr>
+      <th class="num">順位</th><th class="num">変動</th><th>作品</th><th>ジャンル</th>
+      <th class="num">日間pt</th><th class="num">前日比</th><th class="num">ブクマ増</th><th class="num">連続</th><th>順位推移（14日）</th></tr></thead>
+    <tbody>${rows.map((n) => `<tr>
+      <td class="num">${n.rank}</td>
+      <td class="num">${rankCell(n)}</td>
+      <td style="min-width:260px"><a href="${novelUrl(n.ncode)}" target="_blank" rel="noopener">${esc(n.title)}</a>
+        <span class="writer">${esc(n.writer)} ${n.tags.filter((t) => t !== "NEW").map((t) => `<span class="badge">${esc(t)}</span>`).join("")}</span>
+        <span class="kws">${n.keywords.slice(0, 6).map(esc).join(" / ")}</span></td>
+      <td style="white-space:nowrap">${esc(n.genre_name)}</td>
+      <td class="num">${fmt(n.daily_point)}</td>
+      <td class="num ${n.accel > 0 ? "up" : n.accel < 0 ? "down" : ""}">${signed(n.accel)}</td>
+      <td class="num">${signed(n.fav_delta)}</td>
+      <td class="num">${n.streak}日</td>
+      <td title="上ほど上位">${sparkline(n.trace, { w: 96, h: 24, invert: true })}</td></tr>`).join("")
+      || `<tr><td colspan="9" class="empty">該当する作品はありません</td></tr>`}</tbody>`;
+}
+
+function renderAll() {
+  renderMeta(); renderBrief(); renderTiles(); renderKeywords(); renderKwChart();
+  renderPairs(); renderGenres(); renderMarket(); renderNovels();
+}
+
+$("#tabs").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  tab = b.dataset.tab;
+  document.querySelectorAll("#tabs button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+  renderNovels();
+});
+$("#q").addEventListener("input", renderNovels);
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (R) { renderKwChart(); renderMarket(); } }, 150); });
+
+fetch("./data/latest_report.json", { cache: "no-store" })
+  .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then((data) => { R = data; renderAll(); })
+  .catch((e) => { $("#meta").textContent = "データがまだありません。Actions のワークフローを一度実行してください（" + e.message + "）"; });
+</script>
+</body>
+</html>
