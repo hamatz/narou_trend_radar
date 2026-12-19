@@ -54,15 +54,22 @@ def resolve_meta(meta: dict, pending: dict[str, str], from_snapshot: dict[str, d
 
 
 def ingest(dates: list[str], meta: dict, from_snapshot: dict[str, dict] | None = None,
-           verbose: bool = True) -> list[str]:
-    """dates のうち未取得のランキングを取り込む。取り込んだ日付のリストを返す。"""
+           verbose: bool = True, strict: bool = True) -> list[str]:
+    """dates のうち未取得のランキングを取り込む。取り込んだ日付のリストを返す。
+    strict=False のときは、ランキングAPIに拒否されても警告だけ出して続ける。"""
     done: list[str] = []
     pending: dict[str, str] = {}
     t0 = time.time()
     for i, d in enumerate(dates):
         rows = read_ranking(d)
         if rows is None:
-            rows = narou.ranking(d)
+            try:
+                rows = narou.ranking(d)
+            except narou.Forbidden as e:
+                if strict:
+                    raise
+                print(f"{d}: ranking API refused ({e}); skipped")
+                continue
             if rows is None:
                 if verbose:
                     print(f"{d}: ranking not available")

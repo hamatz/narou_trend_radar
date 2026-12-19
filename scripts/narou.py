@@ -9,9 +9,13 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+
+class Forbidden(RuntimeError):
+    """なろう側にアクセスを拒否された（403）。リトライしても無駄なので即座に上げる。"""
+
 NOVEL_API = "https://api.syosetu.com/novelapi/api/"
 RANK_API = "https://api.syosetu.com/rank/rankget/"
-USER_AGENT = "narou-trend-radar/1.1 (+https://github.com/hamatz/narou_trend_radar)"
+USER_AGENT = "narou-trend-radar/1.0 (+https://github.com/)"
 
 # 作品メタデータとして取る項目
 META_FIELDS = "n-t-w-s-g-k-nt-gf"
@@ -37,6 +41,14 @@ def _get(url: str, retries: int = 3) -> bytes:
                 return gzip.decompress(body)
             except OSError:
                 return body
+        except urllib.error.HTTPError as e:
+            _last_call = time.time()
+            if e.code == 403:
+                body = e.read()[:300].decode("utf-8", "replace")
+                raise Forbidden(f"HTTP 403 from {url.split('?')[0]} : {body}") from None
+            err = e
+            print(f"  request failed ({e}); retry {attempt + 1}", file=sys.stderr)
+            time.sleep(10 * (attempt + 1))
         except (urllib.error.URLError, TimeoutError) as e:
             _last_call = time.time()
             err = e

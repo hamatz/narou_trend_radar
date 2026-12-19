@@ -10,7 +10,10 @@ import argparse
 
 import narou
 from backfill import ingest
-from common import UNIVERSE_SIZE, add_days, date_range, load_meta, today_jst, write_snapshot
+from common import (
+    UNIVERSE_SIZE, add_days, date_range, load_meta, ranking_path, today_jst, write_ranking,
+    write_snapshot,
+)
 
 # n=ncode t=タイトル w=作者 s=あらすじ bg=大ジャンル g=ジャンル k=キーワード
 # nt=種別 e=連載状態 ga=話数 l=文字数 gf=初回掲載日 gl=最終掲載日
@@ -66,9 +69,19 @@ def main():
     items = fetch_snapshot()
     print(f"saved {write_snapshot(args.date, items)} ({len(items)} novels)")
 
+    # 今日の日間ランキング: 小説APIの日間ポイント順は公式ランキングと同じ値なので、
+    # スナップショットから作る（ランキングAPIは GitHub Actions からだと拒否されることがある）
+    today_rank = sorted(
+        ([x["ncode"], x["daily_point"], x["rank_dailypoint"]] for x in items if x.get("rank_dailypoint") and x["rank_dailypoint"] <= UNIVERSE_SIZE),
+        key=lambda r: r[2],
+    )
+    if not ranking_path(args.date).exists():
+        write_ranking(args.date, today_rank)
+
+    # 取りこぼした直近の日はランキングAPIで補う（拒否されたら諦めて続行）
     meta = load_meta()
     dates = list(date_range(add_days(args.date, -7), args.date))
-    ingest(dates, meta, from_snapshot={x["ncode"]: x for x in items})
+    ingest(dates, meta, from_snapshot={x["ncode"]: x for x in items}, strict=False)
 
 
 if __name__ == "__main__":
