@@ -600,11 +600,20 @@ function markersHtml(year) {
   return p.join("");
 }
 const evItems = (list, key) => list.length ? list.map(([d, t]) => `<li><span class="d">${d ? `${Number(key.slice(5, 7))}/${Number(d)}` : `${Number(key.slice(5, 7))}月`}</span><span>${esc(t)}</span></li>`).join("") : `<li><span class="sig">記載なし</span></li>`;
-const period = (it) => `${it[1].slice(5).replace("-", "/")}〜${it[2] ? it[2].slice(5).replace("-", "/") : ""}`;
+// 放送期間の表示。it[7] は根拠: "" 実際の日付 / "e" 話数から計算 / "a" 推定（終了日が未発表） / "q" クール単位
+const shortDate = (d, refYear) => (d.slice(0, 4) === refYear ? "" : d.slice(0, 4) + "/") + `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
+const today = () => (R && R.date) || new Date().toISOString().slice(0, 10);
+function period(it) {
+  const y = it[1].slice(0, 4), s = shortDate(it[1], y), basis = it[7] || "";
+  if (basis === "q") return `${Number(it[1].slice(5, 7))}月期（クール単位）`;
+  if (basis === "a") return it[2] >= today() && it[1] <= today() ? `${s}〜 放送中（終了日は未発表）` : `${s}〜（終了日不明）`;
+  return `${s}〜${shortDate(it[2], y)}${basis === "e" ? "（話数から計算）" : ""}`;
+}
+const startLabel = (it) => (it[7] === "q" ? `${Number(it[1].slice(5, 7))}月期` : `${Number(it[1].slice(5, 7))}/${Number(it[1].slice(8, 10))}`);
 const ncodeLink = (codes) => (codes || []).slice(0, 2).map((c) => `<a class="sig" href="${novelUrl(c)}" target="_blank" rel="noopener">${c}</a>`).join(" ");
 function startsLists(m) {
-  const list = (items, kind) => items.length ? `<details><summary>この時期に始まった${kind} ${items.length}本</summary><ul class="evlist">${items.map((it) => `<li><span class="d">${it[1].slice(5).replace("-", "/")}</span><span>${esc(it[3])}${it[6] ? ` <span class="sig">${esc(it[6])}</span>` : ""}${it[4] ? ' <span class="badge">なろう原作</span>' : ""}</span></li>`).join("")}</ul></details>` : "";
-  return list(m.anime, "アニメ") + list(m.drama, "ドラマ（クール単位）");
+  const list = (items, kind) => items.length ? `<details><summary>この時期に始まった${kind} ${items.length}本</summary><ul class="evlist">${items.map((it) => `<li><span class="d">${startLabel(it)}</span><span>${esc(it[3])}${it[6] ? ` <span class="sig">${esc(it[6])}</span>` : ""}${it[4] ? ' <span class="badge">なろう原作</span>' : ""}</span></li>`).join("")}</ul></details>` : "";
+  return list(m.anime, "アニメ") + list(m.drama, "ドラマ");
 }
 
 let ctxKey = null;
@@ -697,7 +706,8 @@ function animeTrace(it) {
   let d = "", pen = false;
   vals.forEach((v, i) => { if (v == null) { pen = false; return; } d += (pen ? "L" : "M") + X(i).toFixed(1) + " " + Y(v).toFixed(1); pen = true; });
   const n = vals.filter((v) => v != null).length;
-  return `<svg width="${w}" height="${h}" role="img" aria-label="原作の月ごとの最高順位"><rect x="${X(a) - 2}" y="0" width="${X(b) - X(a) + 4}" height="${h}" fill="var(--chip)"/>
+  const est = it[7] === "a" || it[7] === "e";
+  return `<svg width="${w}" height="${h}" role="img" aria-label="原作の月ごとの最高順位"><rect x="${X(a) - 2}" y="0" width="${X(b) - X(a) + 4}" height="${h}" fill="var(--chip)" ${est ? 'stroke="var(--faint)" stroke-dasharray="3 2"' : ""}><title>${est ? "放送期間（終了は推定）" : "放送期間"}</title></rect>
     <path d="${d}" fill="none" stroke="var(--accent)" stroke-width="1.5"/>${vals.map((v, i) => (v == null ? "" : `<circle cx="${X(i)}" cy="${Y(v)}" r="1.6" fill="var(--accent)"/>`)).join("")}</svg>
     <div class="sig">${n ? `前後2年のうち${n}か月ランクイン` : "前後2年はランク外"}</div>`;
 }
@@ -750,7 +760,8 @@ function renderAbout() {
     <h3>データと注意</h3><ul>
       <li>なろう: 公式API（ランキングAPI・小説API）。作品のキーワード・ジャンルは取得時点のもので、当時から書き換えられている場合があります。削除・非公開の作品は集計から外れるため、古い時期ほど残った作品に偏ります。書籍化・コンテスト関連のタグは集計から除外しています。</li>
       ${ev.length ? `<li>出来事: Wikipedia日本語版の各年のページ「YYYY年の日本」（${ev[0]}〜${ev[ev.length - 1]}年）の「できごと」節を、選別・要約せずに機械的に抜き出したもの。年によって記載の細かさが違います（最近の年ほど件数が多い）。今年の漢字・新語流行語大賞は同ページから。CC BY-SA 4.0。</li>` : ""}
-      ${MD ? `<li>アニメ・ドラマ: Wikipedia日本語版「${MD.sources.map((s) => `<a href="${s.url}" target="_blank" rel="noopener">${esc(s.title)}</a>`).join("」「")}」の表から機械的に抜き出したもの（CC BY-SA 4.0）。なろう原作かどうかは Wikipedia の「小説家になろうの小説」カテゴリと作品ページへのリンクで判定しているため、記事の無い作品は漏れます。ドラマはクール単位です。</li>` : ""}
+      ${MD ? `<li>アニメ・ドラマ: Wikipedia日本語版「${MD.sources.map((s) => `<a href="${s.url}" target="_blank" rel="noopener">${esc(s.title)}</a>`).join("」「")}」の表から機械的に抜き出したもの（CC BY-SA 4.0）。なろう原作かどうかは Wikipedia の「小説家になろうの小説」カテゴリと作品ページへのリンクで判定しているため、記事の無い作品は漏れます。</li>
+      <li>放送期間: アニメは一覧の開始日・終了日。放送中の作品は一覧に終了日が無いため、「全N話」があれば週1回として計算し、無ければ開始から11週（12話前後の作品の実績の中央値）で終わると推定して「放送中（終了日は未発表）」と表示します（原作の順位グラフでは点線の枠）。ドラマは一覧がクール単位なので、各作品の記事の「放送期間」から実際の日付を取り、取れない長寿シリーズなどは「◯月期（クール単位）」と表示します。</li>` : ""}
       <li>出来事・アニメとなろうのデータの関連づけはしていません。並べて見せるだけです。</li></ul>
     <p class="note">ソースコード: <a href="https://github.com/hamatz/narou_trend_radar" target="_blank" rel="noopener">hamatz/narou_trend_radar</a></p>`;
 }

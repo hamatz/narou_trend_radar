@@ -26,7 +26,11 @@ from events import API, USER_AGENT, to_plain
 MEDIA_PATH = DATA_DIR / "media" / "media.json.gz"
 FIRST_YEAR = 2013
 REFRESH_DAYS = 7
-PARSER_VERSION = 2  # 抜き出し方を変えたら上げる（7日待たずに取り直す）
+PARSER_VERSION = 3  # 抜き出し方を変えたら上げる（7日待たずに取り直す）
+DRAMA_DATES_PATH = DATA_DIR / "media" / "drama_dates.json.gz"
+# 終了日が一覧に無いアニメ（多くは放送中）の推定: 12話前後の作品の実際の放送日数の中央値（77日=11週）
+ASSUMED_ANIME_DAYS = 77
+ASSUMED_DRAMA_DAYS = 63  # ドラマ（10話前後）の推定
 ANIME_PAGES = [
     "日本のテレビアニメ作品一覧 (2010年代 前半)",
     "日本のテレビアニメ作品一覧 (2010年代 後半)",
@@ -127,7 +131,7 @@ def _rows(table_text: str) -> list[list[str]]:
 
 def _first_link(cell: str) -> tuple[str | None, str]:
     m = _LINK.search(cell)
-    label = to_plain(cell)
+    label = to_plain(cell).strip(" |")
     if not m:
         return None, label
     target = m.group(1).split("#")[0].strip()
@@ -237,6 +241,112 @@ def mark_narou(items: list[dict], cat: set[str], ncodes: dict[str, list[str]], r
                 break
 
 
+# ---------- 放送期間の確定・推定 ----------
+# 各行に end_eff（実効的な終了日）と basis（根拠）を付ける。
+#   actual   … 一覧または作品記事に書かれた開始日・終了日
+#   episodes … 終了日は無いが「全N話」から週1回として計算
+#   assumed  … 終了日も話数も無い（多くは放送中）。アニメ11週・ドラマ9週と推定
+#   quarter  … ドラマで作品記事から日付が取れず、クール（3か月）単位のまま
+_EP = re.compile(r"全\s*(\d+)\s*(?:話|回)")
+
+
+def fill_anime_estimates(items: list[dict]) -> None:
+    for it in items:
+        if it["kind"] != "anime":
+            continue
+        if it.get("end"):
+            it["end_eff"], it["basis"] = it["end"], "actual"
+            continue
+        m = _EP.search(it.get("episodes") or "")
+        if m and "回（" not in (it.get("episodes") or ""):
+            it["end_eff"], it["basis"] = _add_days(it["start"], (int(m.group(1)) - 1) * 7), "episodes"
+        else:
+            it["end_eff"], it["basis"] = _add_days(it["start"], ASSUMED_ANIME_DAYS), "assumed"
+
+
+_PERIOD_LINE = re.compile(r"^\|\s*放送期間\s*=\s*(.*)$", re.M)
+_FULL_DATE = re.compile(r"(\d{4})年\s*(\d{1,2})月\s*(\d{1,2})日")
+_PART_DATE = re.compile(r"(?:(\d{4})年)?\s*(\d{1,2})月\s*(\d{1,2})日")
+
+
+def parse_periods(wikitext: str) -> list[list]:
+    """作品記事のインフォボックスの「放送期間」から [開始日, 終了日 or None] のリストを取る。"""
+    out = []
+    for raw in _PERIOD_LINE.findall(wikitext):
+        text = to_plain(raw)
+        m = _FULL_DATE.search(text)
+        if not m:
+            continue
+        sy, sm, sd = int(m.group(1)), int(m.group(2)), int(m.group(3))
+        start = f"{sy}-{sm:02d}-{sd:02d}"
+        rest = text[m.end():]
+        end = None
+        dash = re.match(r"\s*[-–〜~－]\s*(.*)", rest)
+        if dash:
+            tail = dash.group(1).strip()
+            e = _PART_DATE.match(tail)
+            d_only = re.match(r"(\d{1,2})日", tail)
+            if e:
+                ey = int(e.group(1)) if e.group(1) else (sy if int(e.group(2)) >= sm else sy + 1)
+                end = f"{ey}-{int(e.group(2)):02d}-{int(e.group(3)):02d}"
+            elif d_only:  # 「3月22日 - 29日」のように同じ月で日だけ書く形
+                end = f"{sy}-{sm:02d}-{int(d_only.group(1)):02d}"
+        out.append([start, end])
+    return out
+
+
+def drama_dates(articles: list[str], redirects: dict[str, str]) -> dict[str, list]:
+    """ドラマ記事ごとの放送期間。一度取れた記事は保存して再利用し、放送中（終了日なし）と新しい記事だけ取り直す。"""
+    cache = read_gz_json(DRAMA_DATES_PATH) or {}
+    todo = []
+    for a in articles:
+        got = cache.get(a)
+        if got is None or any(e is None for _, e in got):
+            todo.append(a)
+    for i in range(0, len(todo), 20):
+        chunk = todo[i:i + 20]
+        canon = {a: redirects.get(a, a) for a in chunk}
+        d = api({"action": "query", "prop": "revisions", "rvprop": "content", "rvslots": "main",
+                 "titles": "|".join(sorted(set(canon.values())))})
+        content = {}
+        for pg in d["query"].get("pages", []):
+            revs = pg.get("revisions")
+            if revs:
+                content[pg["title"]] = revs[0]["slots"]["main"]["content"]
+        for a in chunk:
+            cache[a] = parse_periods(content.get(canon[a], ""))
+    if todo:
+        write_gz_json(DRAMA_DATES_PATH, dict(sorted(cache.items())))
+    print(f"  drama articles: {len(articles)} ({len(todo)} fetched)")
+    return cache
+
+
+def apply_drama_dates(items: list[dict], dates: dict[str, list]) -> None:
+    for it in items:
+        if it["kind"] != "drama":
+            continue
+        q_start, q_end = it["start"], it["end"]
+        it["end"] = None
+        best = None
+        for s, e in dates.get(it.get("article") or "", []):
+            if _add_days(q_start, -45) <= s <= q_end:
+                if best is None or abs(_days(s, q_start)) < abs(_days(best[0], q_start)):
+                    best = (s, e)
+        if best:
+            it["start"], it["precision"] = best[0], "day"
+            if best[1]:
+                it["end"], it["end_eff"], it["basis"] = best[1], best[1], "actual"
+            else:
+                it["end_eff"], it["basis"] = _add_days(best[0], ASSUMED_DRAMA_DAYS), "assumed"
+        else:
+            it["end_eff"], it["basis"] = q_end, "quarter"
+
+
+def _days(a: str, b: str) -> int:
+    from datetime import date
+    return (date.fromisoformat(a) - date.fromisoformat(b)).days
+
+
 # ---------- 実行 ----------
 def update(force: bool = False) -> str:
     old = read_gz_json(MEDIA_PATH)
@@ -263,6 +373,9 @@ def update(force: bool = False) -> str:
     articles = sorted({it["article"] for it in items if it.get("article")})
     redirects = resolve_redirects(articles)
     mark_narou(items, cat, ncodes, redirects)
+    fill_anime_estimates(items)
+    dramas = sorted({it["article"] for it in items if it["kind"] == "drama" and it.get("article")})
+    apply_drama_dates(items, drama_dates(dramas, redirects))
     items.sort(key=lambda x: (x["start"], x["kind"], x["title"]))
     write_gz_json(MEDIA_PATH, {
         "fetched_at": now.isoformat(timespec="seconds"),
@@ -276,9 +389,9 @@ def update(force: bool = False) -> str:
 
 
 def airing(it: dict, start: str, end: str) -> bool:
-    """期間 [start, end]（YYYY-MM-DD）に放送中だったか。終了日が無いものは開始から13週とみなす。"""
+    """期間 [start, end]（YYYY-MM-DD）に放送中だったか（終了日が無いものは推定の終了日 end_eff で判定）。"""
     s = it["start"]
-    e = it.get("end") or _add_days(s, 91)
+    e = it.get("end") or it.get("end_eff") or _add_days(s, ASSUMED_ANIME_DAYS)
     return s <= end and e >= start
 
 
@@ -300,10 +413,13 @@ def build_bundle(out_path) -> None:
         return
     items = []
     targets: set[str] = set()
-    for it in data["items"]:
+    for it in sorted(data["items"], key=lambda x: (x["start"], x["kind"], x["title"])):
+        # [種別, 開始, 実効終了日, 題名, なろう原作, ncode, 制作会社/ジャンル, 根拠]
+        # 根拠: "" = 実際の日付, "e" = 話数から計算, "a" = 推定（放送中など）, "q" = クール単位
         items.append([
-            0 if it["kind"] == "anime" else 1, it["start"], it.get("end") or "", it["title"],
+            0 if it["kind"] == "anime" else 1, it["start"], it.get("end_eff") or it.get("end") or "", it["title"],
             1 if it["narou"] else 0, it["ncodes"], it.get("studio") or it.get("genre") or "",
+            {"actual": "", "episodes": "e", "assumed": "a", "quarter": "q"}.get(it.get("basis", "actual"), ""),
         ])
         if it["narou"] and it["kind"] == "anime":
             targets.update(it["ncodes"])
