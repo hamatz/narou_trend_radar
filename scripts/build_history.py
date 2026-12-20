@@ -148,6 +148,65 @@ def build_month(month: str, meta: dict) -> dict | None:
     }
 
 
+# ---- キーワード図鑑: 年ごとの占有率と、持続性・今の勢い ----
+KWBOOK_WORDS = 120      # 載せる語の数（年平均の占有率の最大が大きい順）
+KWBOOK_MIN_DAYS = 20    # 集計日数がこれ未満の月は使わない（集計途中の月など）
+LONG_YEARS = 6          # 「熱かった年数」がこれ以上なら「長く続いた」
+HOT_RATIO = 0.5         # 最大の半分以上の年を「熱かった年」と数える
+NOW_RATIO = 0.5         # 今の勢いがこれ以上なら「今も最高潮に近い」
+
+
+def build_kwbook(months: list[dict]) -> dict:
+    ms = [m for m in months if m["days"] >= KWBOOK_MIN_DAYS and m["total_dp"]]
+    if len(ms) < 13:
+        return {}
+    years = sorted({m["month"][:4] for m in ms})
+    by_year = {y: [m for m in ms if m["month"].startswith(y)] for y in years}
+    recent = ms[-12:]
+
+    def avg_share(group, k):
+        return sum(m["keywords"].get(k, [0, 0])[1] / m["total_dp"] for m in group) / len(group)
+
+    def avg_works(group, k):
+        return sum(m["keywords"].get(k, [0, 0])[0] / m["days"] for m in group) / len(group)
+
+    cand = set()
+    for m in ms:
+        cand.update(k for k, _ in sorted(m["keywords"].items(), key=lambda kv: kv[1][1], reverse=True)[:40])
+    rows = []
+    for k in cand:
+        ys = [avg_share(by_year[y], k) for y in years]
+        now = avg_share(recent, k)
+        peak = max(max(ys), now)
+        if peak <= 0:
+            continue
+        rows.append((k, ys, now, peak))
+    rows.sort(key=lambda r: r[3], reverse=True)
+    words = []
+    for k, ys, now, peak in rows[:KWBOOK_WORDS]:
+        hot = sum(1 for v in ys if v >= HOT_RATIO * peak)
+        mom = now / peak
+        kind = ("定番" if mom >= NOW_RATIO else "下火") if hot >= LONG_YEARS else ("新興" if mom >= NOW_RATIO else "一過性")
+        words.append({
+            "k": k,
+            "share": [round(v * 10000) for v in ys],                      # ×10000
+            "works": [round(avg_works(by_year[y], k), 1) for y in years],  # 1日平均の作品数（上位300のうち）
+            "now": round(now * 10000),
+            "now_works": round(avg_works(recent, k), 1),
+            "peak_year": years[max(range(len(ys)), key=lambda i: ys[i])],
+            "hot": hot,
+            "momentum": round(mom, 3),
+            "kind": kind,
+        })
+    return {
+        "years": years,
+        "year_months": [len(by_year[y]) for y in years],
+        "recent": [recent[0]["month"], recent[-1]["month"]],
+        "rules": {"long_years": LONG_YEARS, "hot_ratio": HOT_RATIO, "now_ratio": NOW_RATIO, "min_days": KWBOOK_MIN_DAYS},
+        "words": words,
+    }
+
+
 def build_longterm() -> dict:
     months = [read_gz_json(p) for p in sorted(MONTHLY_DIR.glob("*.json.gz"))]
     months = [m for m in months if m]
@@ -226,6 +285,7 @@ def build_longterm() -> dict:
         "keywords": keywords,
         "pairs": pairs,
         "albums": albums,
+        "kwbook": build_kwbook(months),
     }
 
 

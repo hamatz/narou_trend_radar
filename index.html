@@ -164,6 +164,26 @@
   .btn.primary { background: var(--ink); color: var(--surface); border-color: var(--ink); }
   .about h3 { font-size: 14px; margin: 18px 0 6px; }
   .about p, .about li { font-size: 13px; }
+
+  .book-layout { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 18px; align-items: start; }
+  @media (max-width: 860px) { .book-layout { grid-template-columns: minmax(0, 1fr); } }
+  .book-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+  .book-legend .ramp { display: inline-block; width: 90px; height: 8px; border-radius: 4px; vertical-align: middle; margin: 0 6px; }
+  .book-detail { border-left: 1px solid var(--line); padding-left: 16px; min-width: 0; }
+  @media (max-width: 860px) { .book-detail { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); padding-top: 12px; } }
+  .book-detail h3 { margin: 0 0 4px; font-size: 18px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .book-detail p { font-size: 12.5px; margin: 6px 0; color: var(--ink); }
+  .book-detail h4 { font-size: 12px; color: var(--muted); font-weight: 600; margin: 14px 0 2px; }
+  .book-detail .mini svg { display: block; width: 100%; overflow: visible; }
+  .kind { font-size: 11.5px; font-weight: 600; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--chip); color: var(--ink); }
+  #book-chart svg text { font-size: 11px; fill: var(--muted); }
+  #book-chart svg text.lbl, #book-chart svg text.sel, #book-chart svg text.quad, #book-chart svg text.blbl { paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
+  #book-chart svg .lbl { fill: var(--ink); }
+  .seg button { white-space: nowrap; }
+  @media (max-width: 520px) { #book-mode { width: 100%; } #book-mode button { flex: 1; padding: 4px 6px; } }
+  #book-chart svg .sel { fill: var(--ink); font-weight: 700; }
+  #book-chart svg .quad { font-size: 12px; fill: var(--faint); }
+  #book-chart .pt, #book-chart .rowlbl, #book-chart .bline { cursor: pointer; }
 </style>
 </head>
 <body>
@@ -244,6 +264,23 @@
         <div id="ctx-anime"></div>
         <details id="ctx-ev-details"><summary id="ctx-ev-sum">世の中の出来事</summary><ul id="ctx-events"></ul></details>
       </div>
+    </section>
+
+
+    <section class="card" id="book-sec" hidden>
+      <div class="head">
+        <div><h2>キーワード図鑑</h2><p class="sub" id="book-sub">上位120語の、年ごとの占有率から見た長い動き</p></div>
+        <div class="seg" id="book-mode">
+          <button data-mode="persist" aria-pressed="true">持続性と今の勢い</button>
+          <button data-mode="timeline" aria-pressed="false">ブームの年表</button>
+          <button data-mode="rank" aria-pressed="false">順位の推移</button>
+        </div>
+      </div>
+      <div class="book-layout">
+        <div><div class="chart" id="book-chart"></div><div class="book-legend" id="book-legend"></div></div>
+        <aside class="book-detail" id="book-detail"></aside>
+      </div>
+      <div class="note" id="book-note"></div>
     </section>
 
     <section class="grid g2">
@@ -431,11 +468,17 @@ function parseHash() {
     const p = new URLSearchParams(arg);
     if (p.get("k")) out.keys = p.get("k").split(",").filter(Boolean).slice(0, 4);
     if (["daily", "year", "all"].includes(p.get("r"))) out.range = p.get("r");
+    if (["persist", "timeline", "rank"].includes(p.get("b"))) out.book = p.get("b");
+    if (p.get("w")) out.word = p.get("w");
   }
   return out;
 }
 function setHash(h) { if (location.hash !== "#" + h) history.replaceState(null, "", "#" + h); }
-function trendsHash() { return `trends/` + new URLSearchParams({ r: trendRange, k: selected.join(",") }).toString(); }
+function trendsHash() {
+  const p = { r: trendRange, k: selected.join(",") };
+  if (bookWord) { p.b = bookMode; p.w = bookWord; }
+  return `trends/` + new URLSearchParams(p).toString();
+}
 
 function go(v, opts = {}) {
   view = v;
@@ -444,6 +487,8 @@ function go(v, opts = {}) {
   if (v === "trends") {
     if (opts.keys) selected = opts.keys;
     if (opts.range) trendRange = opts.range;
+    if (opts.book) bookMode = opts.book;
+    if (opts.word) bookWord = opts.word;
     renderTrends();
     setHash(trendsHash());
   } else if (v === "album") {
@@ -661,8 +706,232 @@ function renderTrends() {
   if (!R) return;
   if (!selected.length) selected = (R.rising_keywords.length ? R.rising_keywords : R.keywords).slice(0, 3).map((k) => k.key);
   $$("#range button").forEach((x) => { x.setAttribute("aria-pressed", x.dataset.range === trendRange); x.hidden = x.dataset.range !== "daily" && !LT; });
-  renderChips(); renderKwChart(); renderMarket(); renderGenres(); renderPairs();
+  renderChips(); renderKwChart(); renderBook(); renderMarket(); renderGenres(); renderPairs();
 }
+
+// ================= キーワード図鑑 =================
+let bookMode = "persist";
+let bookWord = null;
+let bookHover = null;
+const KIND_TEXT = {
+  "定番": "長く続き、今も最高潮に近い",
+  "新興": "熱かった期間は短いが、今が最高潮に近い",
+  "下火": "長く続いたが、今は最高潮の半分未満",
+  "一過性": "短い期間だけ熱かった",
+};
+const isDark = () => matchMedia("(prefers-color-scheme: dark)").matches;
+// 最も熱かった年 → 色（一色の濃淡。古いほど淡く、新しいほど濃い。ダークでは逆に明るく）
+function yearColor(t) {
+  const [a, b] = isDark() ? [[47, 74, 110], [168, 209, 255]] : [[166, 196, 236], [11, 58, 138]];
+  return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(",")})`;
+}
+function hashUnit(s) { let h = 2166136261; for (const c of s) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } return ((h >>> 0) % 1000) / 1000; }
+const bk = () => LT && LT.kwbook && LT.kwbook.words && LT.kwbook.words.length ? LT.kwbook : null;
+const bookFind = (k) => bk() && bk().words.find((w) => w.k === k);
+const s100 = (v) => (v / 100).toFixed(v >= 1000 ? 0 : 1) + "%";   // ×10000 → %
+function bookSelect(k) { if (!bookFind(k)) return; bookWord = k; renderBook(); setHash(trendsHash()); }
+function bookWire(el) {
+  $$("[data-w]", el).forEach((n) => {
+    n.addEventListener("mouseenter", (e) => { bookHover = n.dataset.w; bookTip(n.dataset.w, e, n.dataset.y); if (bookMode === "rank") highlightRank(); });
+    n.addEventListener("mousemove", (e) => bookTip(n.dataset.w, e, n.dataset.y));
+    n.addEventListener("mouseleave", () => { bookHover = null; hideTip(); if (bookMode === "rank") highlightRank(); });
+    n.addEventListener("click", () => bookSelect(n.dataset.w));
+  });
+}
+function bookTip(k, e, yi) {
+  const B = bk(), w = bookFind(k); if (!w) return;
+  let html = `<div><b>${esc(k)}</b> <span class="sig">${esc(w.kind)}</span></div>`;
+  if (yi != null && yi !== "") {
+    const i = Number(yi);
+    html += `<div>${B.years[i]}年: 占有率 ${s100(w.share[i])}（1日平均 ${w.works[i]}作）</div>`;
+  } else {
+    html += `<div>最も熱かった年 ${w.peak_year}・熱かった年数 ${w.hot}年</div><div>直近12か月 ${s100(w.now)}（最大の ${Math.round(w.momentum * 100)}%）</div>`;
+  }
+  showTip(html + `<div class="sig">クリックで詳しく</div>`, e);
+}
+
+function renderBook() {
+  const B = bk();
+  $("#book-sec").hidden = !B;
+  if (!B) return;
+  if (!bookWord || !bookFind(bookWord)) bookWord = [...B.words].sort((a, b) => b.now - a.now)[0].k;
+  $$("#book-mode button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.mode === bookMode));
+  const y0 = B.years[0], y1 = B.years[B.years.length - 1];
+  $("#book-sub").textContent = `占有率の大きい${B.words.length}語の、${y0}〜${y1}年の動き。言葉をクリックすると右に詳しく出ます。`;
+  if (bookMode === "persist") drawPersist(B); else if (bookMode === "timeline") drawTimeline(B); else drawRank(B);
+  renderBookDetail(B);
+  const part = B.year_months.map((n, i) => (n < 12 ? `${B.years[i]}年は${n}か月分` : "")).filter(Boolean);
+  $("#book-note").textContent = `年の値はその年の各月の占有率の平均（集計日数${B.rules.min_days}日未満の月は除く${part.length ? "、" + part.join("・") : ""}）。「直近12か月」は${monthLabel(B.recent[0])}〜${monthLabel(B.recent[1])}。キーワードは作品の今のタグで数えているため、古い年ほど後から付け足されたタグが混ざります。`;
+}
+
+function drawPersist(B) {
+  const el = $("#book-chart");
+  const W = el.clientWidth || 640, H = W < 560 ? 360 : 440, m = { t: 26, r: 18, b: 40, l: 58 };
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const nY = B.years.length, xmax = nY + 0.5;
+  const X = (v) => m.l + ((v + 0.5) / (xmax + 0.5)) * iw;
+  const Y = (v) => m.t + (1 - Math.min(v, 1.05) / 1.05) * ih;
+  const maxPeak = Math.max(...B.words.map((w) => Math.max(...w.share, w.now)));
+  const rad = (w) => 4 + 13 * Math.sqrt(Math.max(...w.share, w.now) / maxPeak);
+  const yIdx = (y) => (B.years.indexOf(y)) / Math.max(nY - 1, 1);
+  const pts = B.words.map((w) => ({ w, x: X(w.hot + (hashUnit(w.k) - 0.5) * 0.6), y: Y(w.momentum), r: rad(w) }));
+  let g = "";
+  for (let k = 0; k <= 4; k++) { const v = k / 4, y = Y(v); g += `<line class="gridline" x1="${m.l}" x2="${W - m.r}" y1="${y}" y2="${y}"/><text x="${m.l - 6}" y="${y + 4}" text-anchor="end">${Math.round(v * 100)}%</text>`; }
+  for (let k = 0; k <= nY; k += 2) g += `<text x="${X(k)}" y="${m.t + ih + 16}" text-anchor="middle">${k}</text>`;
+  g += `<text x="${m.l + iw / 2}" y="${H - 4}" text-anchor="middle">${W < 560 ? "熱かった年数 → 長く続いた" : "熱かった年数（最大の半分以上の占有率だった年の数）→ 長く続いた"}</text>`;
+  g += `<text x="${12}" y="${m.t + ih / 2}" text-anchor="middle" transform="rotate(-90 12 ${m.t + ih / 2})">今の勢い（直近12か月 ÷ 最大）</text>`;
+  const xv = X(B.rules.long_years - 0.5), yv = Y(B.rules.now_ratio);
+  g += `<line x1="${xv}" x2="${xv}" y1="${m.t}" y2="${m.t + ih}" stroke="var(--line)" stroke-width="1.5"/><line x1="${m.l}" x2="${W - m.r}" y1="${yv}" y2="${yv}" stroke="var(--line)" stroke-width="1.5"/>`;
+  const q = [[m.l + 4, m.t - 10, "start", "新興"], [W - m.r - 4, m.t - 10, "end", "定番"], [m.l + 4, m.t + ih - 6, "start", "一過性のブーム"], [W - m.r - 4, m.t + ih - 6, "end", "長く続いたが下火"]];
+  q.forEach(([x, y, a, t]) => (g += `<text class="quad" x="${x}" y="${y}" text-anchor="${a}">${t}</text>`));
+  // 大きい円から先に描き、小さい円を上に
+  const order = [...pts].sort((a, b) => b.r - a.r);
+  const dots = order.map((p) => `<circle class="pt" data-w="${esc(p.w.k)}" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${p.r.toFixed(1)}" fill="${yearColor(yIdx(p.w.peak_year))}" fill-opacity="0.85" stroke="${p.w.k === bookWord ? "var(--ink)" : "var(--surface)"}" stroke-width="${p.w.k === bookWord ? 2.5 : 1.5}"/>`).join("");
+  // ラベル: 選んだ語 → 占有率の大きい順に、重ならないものだけ
+  const placed = [], cw = 11.5;
+  const cand = [pts.find((p) => p.w.k === bookWord), ...[...pts].sort((a, b) => b.r - a.r)].filter(Boolean);
+  let labels = "";
+  for (const p of cand) {
+    if (placed.length >= (W < 560 ? 14 : 30)) break;
+    if (placed.some((b) => b.k === p.w.k)) continue;
+    const tw = [...p.w.k].length * cw, x = p.x + p.r + 3, y = p.y + 4;
+    const box = { x0: x, x1: x + tw, y0: y - 11, y1: y + 2, k: p.w.k };
+    if (box.x1 > W) { box.x0 = p.x - p.r - 3 - tw; box.x1 = p.x - p.r - 3; }
+    if (placed.some((b) => !(box.x1 < b.x0 || box.x0 > b.x1 || box.y1 < b.y0 || box.y0 > b.y1))) continue;
+    placed.push(box);
+    labels += `<text class="${p.w.k === bookWord ? "sel" : "lbl"}" x="${box.x0}" y="${y}" pointer-events="none">${esc(p.w.k)}</text>`;
+  }
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="キーワードの持続性と今の勢いの散布図"><g class="axis">${g}</g>${dots}${labels}</svg>`;
+  bookWire(el);
+  $("#book-legend").innerHTML = `<span>最も熱かった年 ${B.years[0]}<span class="ramp" style="background:linear-gradient(90deg, ${yearColor(0)}, ${yearColor(1)})"></span>${B.years[nY - 1]}</span><span>円の大きさ＝最大の占有率</span><span>横方向は重なりを避けるため少しずらしています</span>`;
+}
+
+function drawTimeline(B) {
+  const el = $("#book-chart");
+  const nY = B.years.length;
+  let words = [...B.words].sort((a, b) => Math.max(...b.share) - Math.max(...a.share)).slice(0, 40);
+  if (!words.some((w) => w.k === bookWord)) words.push(bookFind(bookWord));
+  const com = (w) => { const mx = Math.max(...w.share) || 1; let s = 0, t = 0; w.share.forEach((v, i) => { s += (v / mx) * i; t += v / mx; }); return s / (t || 1); };
+  words.sort((a, b) => com(a) - com(b));
+  const W = el.clientWidth || 640, lw = Math.min(118, W * 0.28), rowH = 17, m = { t: 20, r: 6, b: 6, l: lw };
+  const cw = (W - m.l - m.r) / nY, H = m.t + words.length * rowH + m.b;
+  let g = "";
+  B.years.forEach((y, i) => { if (cw > 30 || i % 2 === 0 || i === nY - 1) g += `<text x="${m.l + (i + 0.5) * cw}" y="${m.t - 6}" text-anchor="middle">${cw > 34 ? y : "’" + y.slice(2)}</text>`; });
+  let cells = "";
+  words.forEach((w, r) => {
+    const mx = Math.max(...w.share) || 1, y = m.t + r * rowH, pi = w.share.indexOf(mx);
+    cells += `<text class="rowlbl ${w.k === bookWord ? "sel" : "lbl"}" data-w="${esc(w.k)}" x="${m.l - 6}" y="${y + rowH / 2 + 4}" text-anchor="end">${esc(w.k)}</text>`;
+    w.share.forEach((v, i) => {
+      cells += `<rect data-w="${esc(w.k)}" data-y="${i}" x="${(m.l + i * cw + 1).toFixed(1)}" y="${y + 1}" width="${(cw - 2).toFixed(1)}" height="${rowH - 2}" rx="2" fill="var(--s2)" fill-opacity="${(0.06 + 0.94 * (v / mx)).toFixed(2)}" style="cursor:pointer"/>`;
+    });
+    cells += `<circle cx="${m.l + (pi + 0.5) * cw}" cy="${y + rowH / 2}" r="2.6" fill="var(--ink)" pointer-events="none"/>`;
+    if (w.k === bookWord) cells += `<rect x="${m.l}" y="${y}" width="${nY * cw}" height="${rowH}" fill="none" stroke="var(--ink)" stroke-width="1.5" rx="3" pointer-events="none"/>`;
+  });
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="キーワードのブームの年表"><g class="axis">${g}</g>${cells}</svg>`;
+  bookWire(el);
+  $("#book-legend").innerHTML = `<span>各語の最大の年を一番濃く（語ごとに色の濃さをそろえています）<span class="ramp" style="background:linear-gradient(90deg, color-mix(in srgb, var(--s2) 6%, var(--surface)), var(--s2))"></span></span><span>● 最も熱かった年</span><span>熱くなった年の順に上から並べています</span>`;
+}
+
+function drawRank(B) {
+  const el = $("#book-chart");
+  const nY = B.years.length, MAXR = 15;
+  const rank = B.years.map((_, i) => { const o = [...B.words].sort((a, b) => b.share[i] - a.share[i]); const r = {}; o.forEach((w, j) => (r[w.k] = j + 1)); return r; });
+  const show = new Set();
+  rank.forEach((r) => Object.entries(r).forEach(([k, v]) => { if (v <= 6) show.add(k); }));
+  if (rank.some((r) => r[bookWord] <= MAXR)) show.add(bookWord);
+  const W = el.clientWidth || 640, H = W < 560 ? 380 : 440, m = { t: 12, r: W < 560 ? 70 : 96, b: 26, l: 30 };
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const X = (i) => m.l + (i / (nY - 1)) * iw, Y = (r) => m.t + ((r - 1) / (MAXR - 1)) * ih;
+  let g = "";
+  for (let r = 1; r <= MAXR; r += (r === 1 ? 4 : 5)) g += `<line class="gridline" x1="${m.l}" x2="${m.l + iw}" y1="${Y(r)}" y2="${Y(r)}"/><text x="${m.l - 6}" y="${Y(r) + 4}" text-anchor="end">${r}</text>`;
+  B.years.forEach((y, i) => { if (iw / nY > 34 || i % 2 === 0 || i === nY - 1) g += `<text x="${X(i)}" y="${H - 6}" text-anchor="middle">${iw / nY > 34 ? y : "’" + y.slice(2)}</text>`; });
+  let lines = "";
+  const ends = [];
+  [...show].forEach((k) => {
+    let d = "", pen = false, last = -1;
+    rank.forEach((r, i) => { const v = r[k]; if (v > MAXR) { pen = false; return; } d += (pen ? "L" : "M") + X(i).toFixed(1) + " " + Y(v).toFixed(1); pen = true; last = i; });
+    if (last < 0) return;
+    lines += `<g class="bline" data-k="${esc(k)}"><path d="${d}" fill="none" stroke-width="2" stroke-linejoin="round"/>`;
+    rank.forEach((r, i) => { if (r[k] <= MAXR) lines += `<circle cx="${X(i)}" cy="${Y(r[k])}" r="3.5" stroke="var(--surface)" stroke-width="1.5"/>`; });
+    lines += `<path d="${d}" fill="none" stroke="transparent" stroke-width="12" data-w="${esc(k)}"/></g>`;
+    ends.push({ k, x: X(last), y: Y(rank[last][k]), atEnd: last === nY - 1 });
+  });
+  // 右端と途中で終わる線のラベル（重なりは間引き）
+  let labels = ""; const used = [];
+  ends.sort((a, b) => (a.k === bookWord ? -1 : b.k === bookWord ? 1 : a.y - b.y)).forEach((e) => {
+    const x = e.atEnd ? e.x + 7 : e.x + 6, y = e.y + 4;
+    if (used.some((u) => Math.abs(u.y - y) < 12 && Math.abs(u.x - x) < 60)) return;
+    used.push({ x, y });
+    labels += `<text class="blbl" data-k="${esc(e.k)}" x="${x}" y="${y}" pointer-events="none">${esc(e.k)}</text>`;
+  });
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="キーワードの年ごとの順位の推移"><g class="axis">${g}</g>${lines}${labels}</svg>`;
+  bookWire(el);
+  highlightRank();
+  $("#book-legend").innerHTML = `<span>各年の上位6位に入ったことのある語の、年ごとの順位（120語の中、${MAXR}位まで）</span><span><span class="ramp" style="width:24px;height:3px;background:var(--accent)"></span>選んだ語</span>`;
+}
+function highlightRank() {
+  const on = (k) => k === bookWord || k === bookHover;
+  $$("#book-chart .bline").forEach((gq) => {
+    const k = gq.dataset.k, c = k === bookWord ? "var(--accent)" : k === bookHover ? "var(--ink)" : "var(--faint)";
+    $$("path", gq)[0].setAttribute("stroke", c); $$("path", gq)[0].setAttribute("stroke-opacity", on(k) ? 1 : 0.45);
+    $$("path", gq)[0].setAttribute("stroke-width", on(k) ? 3 : 1.5);
+    $$("circle", gq).forEach((c2) => { c2.setAttribute("fill", c); c2.setAttribute("fill-opacity", on(k) ? 1 : 0.5); });
+    if (on(k)) gq.parentNode.appendChild(gq);
+  });
+  $$("#book-chart .blbl").forEach((t) => { t.setAttribute("class", "blbl " + (t.dataset.k === bookWord ? "sel" : on(t.dataset.k) ? "lbl" : "")); t.parentNode.appendChild(t); });
+}
+
+function renderBookDetail(B) {
+  const w = bookFind(bookWord), nY = B.years.length;
+  const first = w.share.findIndex((v) => v >= 50);   // 占有率0.5%以上になった最初の年
+  const mx = Math.max(...w.share);
+  const hotYears = B.years.filter((_, i) => w.share[i] >= B.rules.hot_ratio * Math.max(mx, w.now));
+  let text = `最も熱かったのは${w.peak_year}年（${s100(mx)}）。最大の半分以上だった年は${w.hot}年${hotYears.length ? `（${hotYears[0]}〜${hotYears[hotYears.length - 1]}年のうち）` : ""}。`;
+  text += `直近12か月は${s100(w.now)}で、最大の${Math.round(w.momentum * 100)}%です。`;
+  // 年ごとの占有率（棒）
+  const MW = 260, MH = 96, bw = MW / nY;
+  const top = Math.max(mx, w.now, 1);
+  let bars = "";
+  w.share.forEach((v, i) => {
+    const h = (v / top) * (MH - 18);
+    bars += `<rect data-w="${esc(w.k)}" data-y="${i}" x="${(i * bw + 1).toFixed(1)}" y="${(MH - 14 - h).toFixed(1)}" width="${(bw - 2).toFixed(1)}" height="${Math.max(h, 0.5).toFixed(1)}" rx="2" fill="${String(B.years[i]) === w.peak_year ? "var(--s1)" : "var(--faint)"}" fill-opacity="${String(B.years[i]) === w.peak_year ? 1 : 0.55}"/>`;
+    if (i === 0 || i === nY - 1 || i % 3 === 0) bars += `<text x="${(i + 0.5) * bw}" y="${MH - 2}" text-anchor="middle" font-size="10" fill="var(--muted)">’${B.years[i].slice(2)}</text>`;
+  });
+  // 需要と供給（1語の軌跡）
+  const pts = w.works.map((n, i) => ({ i, n, p: n >= 0.5 ? w.share[i] / n / 100 : null })).filter((d) => d.p != null);
+  let sd = "", sdText = "";
+  if (pts.length >= 2) {
+    const SW = 260, SH = 150, sm = { t: 8, r: 10, b: 26, l: 36 };
+    const lx = (v) => Math.log10(v);
+    const xs = pts.map((d) => lx(d.n)), ys = pts.map((d) => d.p);
+    let x0 = Math.min(...xs), x1 = Math.max(...xs); if (x1 - x0 < 0.3) { x0 -= 0.15; x1 += 0.15; }
+    const y1 = Math.max(...ys) * 1.1, sx = (v) => sm.l + ((lx(v) - x0) / (x1 - x0)) * (SW - sm.l - sm.r), sy = (v) => sm.t + (1 - v / y1) * (SH - sm.t - sm.b);
+    let ax = "";
+    [0, y1 / 2].forEach((v) => (ax += `<line x1="${sm.l}" x2="${SW - sm.r}" y1="${sy(v)}" y2="${sy(v)}" stroke="var(--grid)"/><text x="${sm.l - 4}" y="${sy(v) + 3}" text-anchor="end" font-size="10" fill="var(--muted)">${v.toFixed(2)}%</text>`));
+    let ticks = [1, 3, 10, 30, 100, 300].filter((t) => lx(t) >= x0 - 0.01 && lx(t) <= x1 + 0.01);
+    if (ticks.length < 3) ticks = [1, 2, 3, 5, 7, 10, 15, 20, 30, 50, 70, 100, 150, 200].filter((t) => lx(t) >= x0 - 0.01 && lx(t) <= x1 + 0.01);
+    ticks.forEach((t) => (ax += `<text x="${sx(t)}" y="${SH - 12}" text-anchor="middle" font-size="10" fill="var(--muted)">${t}</text>`));
+    ax += `<text x="${(SW + sm.l) / 2}" y="${SH}" text-anchor="middle" font-size="10" fill="var(--muted)">作品数（1日平均・対数）→</text>`;
+    const path = pts.map((d, j) => (j ? "L" : "M") + sx(d.n).toFixed(1) + " " + sy(d.p).toFixed(1)).join("");
+    const dots = pts.map((d, j) => `<circle data-w="${esc(w.k)}" data-y="${d.i}" cx="${sx(d.n)}" cy="${sy(d.p)}" r="${j === pts.length - 1 ? 4.5 : 3}" fill="var(--s1)" fill-opacity="${0.35 + 0.65 * (j / (pts.length - 1))}" stroke="var(--surface)" stroke-width="1.5"/>`).join("");
+    const a = pts[0], b = pts[pts.length - 1];
+    const lab = (d, anchor) => `<text x="${sx(d.n) + (anchor === "end" ? -7 : 7)}" y="${sy(d.p) - 6}" text-anchor="${anchor}" font-size="10.5" fill="var(--ink)">${B.years[d.i]}</text>`;
+    sd = `<svg viewBox="0 0 ${SW} ${SH}" height="${SH}">${ax}<path d="${path}" fill="none" stroke="var(--s1)" stroke-opacity="0.5" stroke-width="1.5"/>${dots}${lab(a, sx(a.n) > SW * 0.7 ? "end" : "start")}${lab(b, sx(b.n) > SW * 0.7 ? "end" : "start")}</svg>`;
+    const keep = b.p / a.p;
+    sdText = `作品数は${B.years[a.i]}年の1日平均${a.n}作から${B.years[b.i]}年の${b.n}作へ。1作あたりの読まれ方は${a.p.toFixed(2)}%から${b.p.toFixed(2)}%へ${keep >= 0.9 ? "で、増えても薄まっていません" : keep >= 0.6 ? `と、${Math.round(keep * 100)}%を保っています` : `と、${Math.round(keep * 100)}%に薄まりました`}。`;
+  }
+  $("#book-detail").innerHTML = `<h3>${esc(w.k)} <span class="kind">${esc(w.kind)}</span></h3>
+    <p class="sig" style="white-space:normal">${esc(KIND_TEXT[w.kind] || "")}</p>
+    <p>${esc(text)}</p>
+    <h4>年ごとの占有率</h4><div class="mini"><svg viewBox="0 0 ${MW} ${MH}" height="${MH}">${bars}</svg></div>
+    <h4>需要と供給の軌跡</h4><p class="sig" style="white-space:normal">横: 上位300作のうちこの語を持つ作品の数／縦: 1作が占める日間ポイントの割合。点が濃いほど新しい年。</p>
+    <div class="mini">${sd || `<p class="empty">作品数が少なく描けません</p>`}</div>
+    ${sdText ? `<p>${esc(sdText)}</p>` : ""}
+    <div style="margin-top:10px"><button class="btn" id="book-add">推移グラフに追加</button></div>`;
+  bookWire($("#book-detail"));
+  $("#book-add").addEventListener("click", () => { addKw(w.k); $("#kw-chart").scrollIntoView({ behavior: "smooth", block: "center" }); });
+}
+$("#book-mode").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; bookMode = b.dataset.mode; renderBook(); setHash(trendsHash()); });
 
 // ---- 文脈（出来事・アニメ）: グラフで指した時期 ----
 function periodOf(key) {
@@ -1333,12 +1602,17 @@ function renderAbout() {
     <p>「小説家になろう」の公式日間ランキング（上位300作品）を2013年5月から毎日記録し、本家のランキングでは見えない時系列の変化を見るための定点観測です。GitHub Actions で毎朝自動更新しています。</p>
     <h3>画面</h3><ul>
       <li><b>今日</b>: 昨日からの変化。まとめは数値から決まった書き方で作る要約で、AIの解説があるときはそちらを表示します。</li>
-      <li><b>推移</b>: キーワードや市場の形の長期の動き。同じ時間軸に、なろう原作アニメの放送本数と、その時期の出来事を重ねられます。</li>
+      <li><b>推移</b>: キーワードや市場の形の長期の動き。同じ時間軸に、なろう原作アニメの放送本数と、その時期の出来事を重ねられます。「キーワード図鑑」では、言葉ごとに「どれだけ長く熱かったか」「今も熱いか」を年単位で比べられます。</li>
       <li><b>アルバム</b>: 月ごとの「なろう」と世の中の様子。一番上はキーワードの地図（よく一緒に付く言葉ほど近くに並べた地図）にその月の占有率を塗ったもので、再生すると月をめくりながら熱の移り変わりを見られます。好きな期間を APNG か MP4 の動画として書き出せます。</li></ul>
     <h3>指標の読み方</h3><ul>
       <li>占有率: そのキーワードを含む作品の日間ポイント合計 ÷ 全体。1作品に複数のキーワードが付くので、合計は100%を超えます。</li>
       <li>上昇・減速: 直近3日の平均占有率を、その前7日と比べて25%以上伸びた／20%以上落ちたもの（5作品以上）。</li>
       <li>飽和気味: 作品数は減っていないのに、1作あたりの日間ポイントが15%以上落ちたもの。</li></ul>
+    <h3>キーワード図鑑の見方</h3><ul>
+      <li>全期間を通じて年平均の占有率が大きい120語を載せています。年の値は、その年の各月の占有率の平均です。</li>
+      <li>熱かった年数: その語の最大（年平均、または直近12か月）の半分以上の占有率だった年の数。今の勢い: 直近12か月の占有率 ÷ その最大。</li>
+      <li>分類: 熱かった年数が6年以上で今の勢いが50%以上なら「定番」、6年以上で50%未満なら「長く続いたが下火」、6年未満で50%以上なら「新興」、6年未満で50%未満なら「一過性のブーム」。区切りの値は目安です。</li>
+      <li>需要と供給の軌跡: 横は上位300作のうちその語を持つ作品の数（1日平均）、縦はその占有率 ÷ 作品数（1作が占める日間ポイントの割合）。作品が増えても縦が下がらない語は、書かれた分だけ読まれている、と読めます。</li></ul>
     <h3>キーワードの地図の作り方</h3><ul>
       <li>全期間の占有率が大きいキーワード約500語（20人以上の作者が使っているものに限る）と、直近3か月に目立つ言葉を選びます。</li>
       <li>作品ごとに一緒に付いているキーワードの組を数え、共起の強さ（PPMI）から各言葉を数値の並び（ベクトル）にし、t-SNE で2次元に並べます。近い言葉ほど同じ作品に付きやすい、という意味で、縦横の軸自体に意味はありません。</li>
@@ -1355,7 +1629,7 @@ function renderAbout() {
 
 // ================= 起動 =================
 let rt;
-addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (R && view === "trends") renderTrends(); if (KM && view === "album") { drawMap(); renderExportPreview(); } }, 150); });
+addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (R && view === "trends") { renderKwChart(); renderBook(); renderMarket(); } if (KM && view === "album") { drawMap(); renderExportPreview(); } }, 150); });
 
 (async () => {
   R = await getJSON("./data/latest_report.json");
