@@ -104,7 +104,7 @@
   .pick { list-style: none; margin: 0; padding: 0; }
   .pick li { padding: 6px 0; border-bottom: 1px solid var(--grid); font-size: 13px; }
   .pick li:last-child { border-bottom: 0; }
-  .pick .line2 { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 12px; }
+  .pick .line2 { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px; color: var(--muted); font-size: 12px; }
 
   /* charts */
   .chart { position: relative; }
@@ -523,11 +523,28 @@ function renderPicks() {
     <div class="line2"><span>${esc(n.genre_name)}・${n.rank}位</span><span>${right(n)}</span></div></li>`;
   const col = (title, sub, rows, right) => `<div class="card"><h3>${title}</h3><p class="sub" style="margin-bottom:4px">${sub}</p>
     ${rows.length ? `<ul class="pick">${rows.slice(0, 5).map((n) => item(n, right)).join("")}</ul>` : `<div class="empty">該当なし</div>`}</div>`;
-  const anime = R.novels.filter((n) => n.tags.includes("アニメ放送中"));
   $("#picks").innerHTML =
     col("急加速", "前日から日間ポイントが大きく伸びた", R.risers, (n) => `<span class="up">${signed(n.accel)}pt</span>`) +
     col("新顔", "前日の上位300に居なかった", R.newcomers.slice().sort((a, b) => a.rank - b.rank), (n) => `日間 ${fmt(n.daily_point)}pt`) +
-    col("アニメ放送中", "原作アニメが放送中（Wikipedia の一覧から）", anime, (n) => `${n.streak}日連続`);
+    animeCol(R.airing_anime || []);
+}
+
+// 放送中のなろう原作アニメと、その原作の今日の順位（原作が上位に居なくても全部出す）
+function animeCol(list) {
+  const ranked = list.filter((a) => a.rank).length;
+  const it = (a) => {
+    const name = a.ncode ? `<a href="${novelUrl(a.ncode)}" target="_blank" rel="noopener">${esc(a.title)}</a>` : esc(a.title);
+    const pos = a.rank ? `<span>原作 ${a.rank}位・日間 ${fmt(a.daily_point)}pt</span>`
+      : a.best30 ? `<span class="sig">ランク外（30日内の最高 ${a.best30}位）</span>`
+      : a.ncode ? `<span class="sig">直近30日はランク外</span>` : `<span class="sig">原作の作品コード不明</span>`;
+    const per = a.basis === "assumed" ? `<span class="sig" title="終了日は未発表（開始から11週と推定）">${md(a.start)}〜 放送中</span>`
+      : `<span class="sig"${a.basis === "episodes" ? ' title="終了日は話数から計算"' : ""}>${md(a.start)}〜${md(a.end)}</span>`;
+    return `<li>${name}<div class="line2">${pos}${per}</div></li>`;
+  };
+  const more = list.length > 5 ? `<details><summary>ほか${list.length - 5}本</summary><ul class="pick">${list.slice(5).map(it).join("")}</ul></details>` : "";
+  return `<div class="card"><h3>アニメ放送中</h3>
+    <p class="sub" style="margin-bottom:4px">放送中のなろう原作アニメ${list.length}本のうち、原作が今日の上位300作に入っているのは${ranked}作（Wikipedia の一覧から）</p>
+    ${list.length ? `<ul class="pick">${list.slice(0, 5).map(it).join("")}</ul>${more}` : `<div class="empty">放送中のなろう原作アニメはありません</div>`}</div>`;
 }
 
 let novelLimit = 20;

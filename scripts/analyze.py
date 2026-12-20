@@ -119,6 +119,45 @@ def anime_status(day: str) -> dict[str, str]:
     return out
 
 
+def airing_anime(day: str, rk_dates: list[str], meta: dict) -> list[dict]:
+    """今日放送中のなろう原作アニメと、その原作の今日の順位・直近30日の最高位。
+    （原作が上位に入っていなくても全部出す。アニメが原作を押し上げているかを見るため）"""
+    from media import MEDIA_PATH, airing
+    from common import read_gz_json
+    data = read_gz_json(MEDIA_PATH)
+    if not data:
+        return []
+    today = {c: (pt, r) for c, pt, r in (read_ranking(day) or [])}
+    best30: dict[str, int] = {}
+    for d in [x for x in rk_dates if add_days(day, -29) <= x <= day]:
+        for c, _pt, r in read_ranking(d) or []:
+            if r < best30.get(c, 999):
+                best30[c] = r
+    out = []
+    for it in data["items"]:
+        if it["kind"] != "anime" or not it.get("narou") or not airing(it, day, day):
+            continue
+        codes = it.get("ncodes") or []
+        # 原作が複数ある（本編と外伝など）ときは、今日いちばん上位のものを代表にする
+        ranked = sorted(codes, key=lambda c: (today.get(c, (0, 999))[1], best30.get(c, 999)))
+        code = ranked[0] if ranked else None
+        pt, rank = today.get(code, (None, None)) if code else (None, None)
+        rec = meta.get(code) if code else None
+        out.append({
+            "title": it["title"],
+            "start": it["start"],
+            "end": it.get("end_eff") or it.get("end"),
+            "basis": it.get("basis", "actual"),
+            "ncode": code,
+            "novel_title": (rec or {}).get("t"),
+            "rank": rank,
+            "daily_point": pt,
+            "best30": best30.get(code) if code else None,
+        })
+    out.sort(key=lambda x: (x["rank"] or 999, x["best30"] or 999, x["start"]))
+    return out
+
+
 def build_novels(day, rk_dates, meta):
     idx = rk_dates.index(day)
     today = read_ranking(day)
@@ -227,13 +266,15 @@ def auto_summary(report: dict, rows: list[dict]) -> list[str]:
     lines.append(("、".join(parts) + "。") if parts else "キーワードの占有率に大きな変化はない。")
     # 3. 作品
     risers = report["risers"][:1]
-    anime = [n for n in report["novels"] if "アニメ放送中" in n["tags"]]
+    airing = report.get("airing_anime", [])
     bits = []
     if risers:
         r = risers[0]
         bits.append(f"前日から最も伸びたのは『{r['title']}』（{r['rank']}位、日間{r['daily_point']:,}pt）")
-    if anime:
-        bits.append(f"上位100作のうちアニメ放送中の原作は{len(anime)}作")
+    if airing:
+        ranked = [a for a in airing if a["rank"]]
+        bits.append(f"放送中のなろう原作アニメは{len(airing)}本で、原作が今日の上位300作に入っているのは{len(ranked)}作"
+                    + (f"（最上位は『{ranked[0]['title']}』の{ranked[0]['rank']}位）" if ranked else ""))
     if bits:
         lines.append("、".join(bits) + "。")
     return lines
@@ -257,7 +298,9 @@ def main():
     today = rows[-1]
     meta = load_meta()
 
-    novels = build_novels(day, ranking_dates(), meta)
+    rk_dates = ranking_dates()
+    novels = build_novels(day, rk_dates, meta)
+    anime_now = airing_anime(day, rk_dates, meta)
     risers = [x for x in novels if x["accel"] is not None and x["accel"] > 0]
     risers.sort(key=lambda x: x["accel"] / max(x["daily_point"] - x["accel"], 30), reverse=True)
     newcomers = [x for x in novels if "NEW" in x["tags"]]
@@ -314,6 +357,7 @@ def main():
         "risers": risers[:15],
         "newcomers": newcomers[:15],
         "long_runners": long_runners[:10],
+        "airing_anime": anime_now,
     }
     report["auto_summary"] = auto_summary(report, rows)
     write_json(REPORT_PATH, report)
