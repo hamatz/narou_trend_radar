@@ -127,6 +127,8 @@
   .marker b { color: var(--ink); font-weight: 600; }
   details summary { cursor: pointer; color: var(--muted); font-size: 12.5px; margin-top: 6px; }
   .anime-card { display: grid; grid-template-columns: minmax(0, 1fr) 200px; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--grid); font-size: 13px; }
+  .anime-card .sig { white-space: normal; }
+  @media (max-width: 520px) { .anime-card { grid-template-columns: minmax(0, 1fr); } }
 
   /* album */
   .years { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
@@ -153,6 +155,13 @@
   .yearticks span { position: absolute; transform: translateX(-50%); }
   .legend-bar { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--muted); margin-top: 8px; }
   .legend-bar .ramp { width: 140px; height: 8px; border-radius: 4px; }
+  .export { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; margin-bottom: 14px; background: var(--bg); }
+  .export-grid { display: flex; flex-wrap: wrap; gap: 10px 22px; font-size: 12.5px; color: var(--muted); margin-bottom: 12px; }
+  .export-grid label { display: flex; align-items: center; gap: 8px; }
+  .export-body { display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); gap: 16px; align-items: start; }
+  @media (max-width: 760px) { .export-body { grid-template-columns: minmax(0, 1fr); } }
+  .export-body canvas { width: 100%; border: 1px solid var(--line); border-radius: 6px; display: block; }
+  .btn.primary { background: var(--ink); color: var(--surface); border-color: var(--ink); }
   .about h3 { font-size: 14px; margin: 18px 0 6px; }
   .about p, .about li { font-size: 13px; }
 </style>
@@ -166,7 +175,6 @@
   <nav aria-label="画面">
     <a href="#today" data-view="today">今日</a>
     <a href="#trends" data-view="trends">推移</a>
-    <a href="#map" data-view="map">地図</a>
     <a href="#album" data-view="album">アルバム</a>
     <a href="#about" data-view="about" class="about">このページについて</a>
   </nav>
@@ -249,42 +257,61 @@
     </section>
   </main>
 
-  <!-- ============ 地図 ============ -->
-  <main id="view-map" data-view-panel="map" hidden>
-    <section class="card">
-      <div class="head">
-        <div><p class="map-frame" id="map-frame">–</p>
-          <p class="sub">よく一緒に付くキーワードほど近くに置いた地図に、その時期の日間ポイントの占有率を塗っています。言葉にカーソルを合わせると推移、クリックで「推移」に追加。</p></div>
-        <div class="seg" id="map-mode">
-          <button data-mode="share" aria-pressed="true">占有率</button>
-          <button data-mode="diff" aria-pressed="false">全期間平均との差</button>
-        </div>
-      </div>
-      <div class="map-layout">
-        <div>
-          <div class="map-wrap"><canvas id="map-canvas" role="img" aria-label="キーワードの地図と、その時期の熱さ"></canvas></div>
-          <div class="player">
-            <button class="btn" id="map-play">▶ 再生</button>
-            <input type="range" id="map-slider" min="0" max="0" value="0" step="1" aria-label="時期" />
-          </div>
-          <div class="yearticks" id="map-years"></div>
-          <div class="legend-bar" id="map-legend"></div>
-        </div>
-        <div>
-          <h3 id="map-list-title">この時期に熱い言葉</h3>
-          <p class="sub" id="map-list-sub" style="margin-bottom:6px"></p>
-          <div id="map-list"></div>
-          <p class="note" id="map-note"></p>
-        </div>
-      </div>
-    </section>
-  </main>
-
   <!-- ============ アルバム ============ -->
   <main id="view-album" data-view-panel="album" hidden>
     <section class="card">
       <div class="years" id="years"></div>
       <div class="months" id="months"></div>
+    </section>
+
+    <section class="card" id="album-map-sec" hidden>
+      <div class="head">
+        <div><p class="album-title" id="map-frame">–</p>
+          <p class="sub" id="map-frame-sub"></p>
+          <div id="map-markers"></div></div>
+        <div class="chips">
+          <div class="seg" id="map-mode">
+            <button data-mode="share" aria-pressed="true">占有率</button>
+            <button data-mode="diff" aria-pressed="false">全期間平均との差</button>
+          </div>
+          <button class="btn" id="export-open">動画で書き出す</button>
+        </div>
+      </div>
+      <div class="export" id="export-panel" hidden>
+        <div class="export-grid">
+          <label>期間 <span class="chips"><select id="ex-from"></select>〜<select id="ex-to"></select></span></label>
+          <label>形式 <span class="seg" id="ex-format"><button data-v="apng" aria-pressed="true">APNG</button><button data-v="mp4" aria-pressed="false">MP4</button></span></label>
+          <label>サイズ <span class="seg" id="ex-size"><button data-v="wide" aria-pressed="true">横長 1280×720</button><button data-v="square" aria-pressed="false">正方形 1080×1080</button></span></label>
+          <label>1か月の長さ <select id="ex-speed"><option value="250">0.25秒</option><option value="400" selected>0.4秒</option><option value="700">0.7秒</option><option value="1200">1.2秒</option></select></label>
+        </div>
+        <div class="export-body">
+          <canvas id="ex-preview" aria-label="書き出しの見本（選んだ期間の最初の月）"></canvas>
+          <div>
+            <p class="sub" id="ex-summary"></p>
+            <p class="sub" id="ex-hint"></p>
+            <div class="chips"><button class="btn primary" id="ex-run">書き出す</button><button class="btn" id="ex-cancel" hidden>中止</button></div>
+            <p class="sub" id="ex-status" style="margin-top:8px"></p>
+            <a id="ex-link" class="btn" hidden>保存する</a>
+          </div>
+        </div>
+      </div>
+      <div class="map-layout">
+        <div>
+          <div class="map-wrap"><canvas id="map-canvas" role="img" aria-label="キーワードの地図と、その月の熱さ"></canvas></div>
+          <div class="player">
+            <button class="btn" id="map-play">▶ 再生</button>
+            <input type="range" id="map-slider" min="0" max="0" value="0" step="1" aria-label="月" />
+          </div>
+          <div class="yearticks" id="map-years"></div>
+          <div class="legend-bar" id="map-legend"></div>
+        </div>
+        <div>
+          <h3 id="map-list-title">この月に熱い言葉</h3>
+          <p class="sub" id="map-list-sub" style="margin-bottom:6px"></p>
+          <div id="map-list"></div>
+          <p class="note" id="map-note"></p>
+        </div>
+      </div>
     </section>
     <div id="album"></div>
   </main>
@@ -397,8 +424,8 @@ let albumMonth = null;
 function parseHash() {
   const h = decodeURIComponent(location.hash.slice(1));
   const [v, arg] = h.split("/");
-  const out = { view: ["today", "trends", "map", "album", "about"].includes(v) ? v : "today" };
-  if (out.view === "map" && /^(\d{4}-\d{2}|recent)$/.test(arg || "")) out.frame = arg;
+  const out = { view: ["today", "trends", "album", "about"].includes(v) ? v : v === "map" ? "album" : "today" };
+  if (v === "map" && /^\d{4}-\d{2}$/.test(arg || "")) out.month = arg;  // 以前の「地図」画面のURL
   if (out.view === "album" && /^\d{4}-\d{2}$/.test(arg || "")) out.month = arg;
   if (out.view === "trends" && arg) {
     const p = new URLSearchParams(arg);
@@ -422,12 +449,10 @@ function go(v, opts = {}) {
   } else if (v === "album") {
     if (opts.month) albumMonth = opts.month;
     renderAlbumView();
-  } else if (v === "map") {
-    renderMapView(opts.frame);
   } else {
     setHash(v);
   }
-  if (v !== "map") stopMap();
+  if (v !== "album") stopMap();
   if (!opts.keepScroll) scrollTo(0, 0);
 }
 $$("nav a").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); go(a.dataset.view); }));
@@ -741,7 +766,8 @@ function renderAlbumView() {
   }).join("");
   $$("#months button:not(:disabled)").forEach((b) => b.addEventListener("click", () => go("album", { month: b.dataset.month, keepScroll: true })));
   $("#years button[aria-pressed=true]")?.scrollIntoView({ block: "nearest", inline: "center" });
-  renderAlbum(albumMonth);
+  renderAlbumHero(albumMonth);
+  if (!MAP.playing) renderAlbum(albumMonth);
 }
 
 function animeTrace(it) {
@@ -770,11 +796,10 @@ function renderAlbum(m) {
   const md2 = mediaFor(m);
   const ev = eventsFor(m);
   const src = EV && EV.years[m.slice(0, 4)];
+  const head = KM && mapFrameOf(m) >= 0 ? "" : `<div class="head"><div><p class="album-title">${jMonth(m)}</p><p class="sub">${albumSub(m)}</p></div><div>${markersHtml(m.slice(0, 4))}</div></div>`;
   $("#album").innerHTML = `
     <section class="card">
-      <div class="head"><div><p class="album-title">${jMonth(m)}</p>
-        <p class="sub">${a.days}日分の日間ランキングから${a.coverage != null && a.coverage < 0.95 ? `・詳細が取れた作品 ${Math.round(a.coverage * 100)}%` : ""}${a.days < 15 ? "・集計途中の月" : ""}</p></div>
-        <div>${markersHtml(m.slice(0, 4))}</div></div>
+      ${head}
       <div class="grid g2">
         <div><h3>よく読まれた作品</h3><div class="scroll"><table><thead><tr><th class="num">#</th><th>作品</th><th class="num">最高位</th><th class="num">ランクイン</th></tr></thead><tbody>
           ${a.top_novels.map((n, j) => `<tr><td class="num">${j + 1}</td><td>${n.title.startsWith("（") ? esc(n.title) : `<a href="${novelUrl(n.ncode)}" target="_blank" rel="noopener">${esc(n.title)}</a>`}<span class="writer">${esc(n.writer)}${n.genre_name ? "・" + esc(n.genre_name) : ""}</span></td><td class="num">${n.best}位</td><td class="num">${n.days}日</td></tr>`).join("")}
@@ -796,52 +821,56 @@ function renderAlbum(m) {
   $$("#album tr.click").forEach((tr) => tr.addEventListener("click", () => go("trends", { keys: [tr.dataset.kw], range: "all" })));
 }
 
-// ================= 地図 =================
-const MAP = { frame: 0, mode: "share", playing: null, hover: -1, avg: null, vmax: { share: 1, diff: 1 }, labels: [], pts: [] };
+// ================= 地図（アルバムの一番上） =================
+const MAP = { frame: 0, mode: "share", playing: null, hover: -1, avg: null, vmax: { share: 1, diff: 1 }, pts: [] };
 const MAP_GW = 150, MAP_GH = 105, MAP_SIGMA = 2.6;
 let MAP_KERNEL = null;
+let MAP_MONTHS = [];   // 地図とアルバムの両方がある月（再生・書き出しの対象）
 
-function frameLabel(f) {
-  if (f === "recent") return KM.recent_range ? `直近30日（${md(KM.recent_range[0])}〜${md(KM.recent_range[1])}）` : "直近30日";
-  return jMonth(f);
-}
 function cssColor(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
 function hexToRgb(h) { h = h.replace("#", ""); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; }
+const mapFrameOf = (m) => (KM ? KM.frames.indexOf(m) : -1);
+function quantile(arr, q) { const a = Array.from(arr).sort((x, y) => x - y); return a[Math.min(a.length - 1, Math.floor(q * a.length))]; }
+function albumSub(m) {
+  const a = LT && LT.albums[m];
+  if (!a) return "";
+  return `${a.days}日分の日間ランキングから${a.coverage != null && a.coverage < 0.95 ? `・詳細が取れた作品 ${Math.round(a.coverage * 100)}%` : ""}${a.days < 15 ? "・集計途中の月" : ""}`;
+}
 
 function prepareMap() {
-  const nW = KM.words.length, nF = KM.frames.length;
-  // 全期間の平均（直近30日のコマは月と重複するので除く）
-  const months = KM.frames.map((f, i) => (f === "recent" ? -1 : i)).filter((i) => i >= 0);
+  const nW = KM.words.length;
+  const monthIdx = KM.frames.map((f, i) => (f === "recent" ? -1 : i)).filter((i) => i >= 0);
   MAP.avg = new Float32Array(nW);
-  months.forEach((i) => KM.share[i].forEach((v, j) => (MAP.avg[j] += v / months.length)));
-  // ぼかしの核
+  monthIdx.forEach((i) => KM.share[i].forEach((v, j) => (MAP.avg[j] += v / monthIdx.length)));
   const R = Math.ceil(MAP_SIGMA * 3);
   MAP_KERNEL = { R, w: [] };
   for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) MAP_KERNEL.w.push(Math.exp(-(dx * dx + dy * dy) / (2 * MAP_SIGMA * MAP_SIGMA)));
   // 色の上限は全コマ共通（再生中に色の意味が変わらないように）
   let sMax = 0, dMax = 0;
-  for (let f = 0; f < nF; f += 3) {
-    const a = mapField(f, "share"), b = mapField(f, "diff");
+  for (let k = 0; k < monthIdx.length; k += 3) {
+    const a = mapField(monthIdx[k], "share"), b = mapField(monthIdx[k], "diff");
     sMax = Math.max(sMax, quantile(a, 0.999)); dMax = Math.max(dMax, quantile(b.map(Math.abs), 0.999));
   }
   MAP.vmax = { share: sMax || 1, diff: dMax || 1 };
+  MAP_MONTHS = (LT ? LT.months : KM.frames).filter((m) => m !== "recent" && mapFrameOf(m) >= 0);
   const sl = $("#map-slider");
-  sl.max = nF - 1;
-  sl.addEventListener("input", () => { setMapFrame(Number(sl.value)); });
+  sl.max = MAP_MONTHS.length - 1;
+  sl.addEventListener("input", () => setAlbumMonth(MAP_MONTHS[Number(sl.value)]));
   $("#map-play").addEventListener("click", () => (MAP.playing ? stopMap() : playMap()));
   $("#map-mode").addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
     MAP.mode = b.dataset.mode;
     $$("#map-mode button").forEach((x) => x.setAttribute("aria-pressed", x === b));
-    drawMap();
+    drawMap(); renderExportPreview();
   });
   const cv = $("#map-canvas");
   cv.addEventListener("mousemove", (e) => mapHover(e));
   cv.addEventListener("mouseleave", () => { MAP.hover = -1; hideTip(); drawMap(); });
   cv.addEventListener("click", () => { if (MAP.hover >= 0) go("trends", { keys: [KM.words[MAP.hover]], range: "all" }); });
-  MAP.frame = nF - 1;
+  const n = MAP_MONTHS.length;
+  $("#map-years").innerHTML = MAP_MONTHS.map((m, i) => (m.endsWith("-01") && Number(m.slice(0, 4)) % 2 === 0 ? `<span style="left:${(i / (n - 1)) * 100}%">${m.slice(0, 4)}</span>` : "")).join("");
+  $("#album-map-sec").hidden = false;
 }
-function quantile(arr, q) { const a = Array.from(arr).sort((x, y) => x - y); return a[Math.min(a.length - 1, Math.floor(q * a.length))]; }
 
 function mapField(f, mode) {
   const g = new Float32Array(MAP_GW * MAP_GH), { R, w } = MAP_KERNEL, sh = KM.share[f];
@@ -862,52 +891,20 @@ function mapField(f, mode) {
   return g;
 }
 
-function setMapFrame(f) {
-  MAP.frame = f;
-  $("#map-slider").value = f;
-  if (view === "map") setHash(`map/${KM.frames[f]}`);
-  drawMap();
-}
-function playMap() {
-  if (MAP.frame >= KM.frames.length - 1) MAP.frame = 0;
-  $("#map-play").textContent = "❚❚ 停止";
-  MAP.playing = setInterval(() => {
-    if (MAP.frame >= KM.frames.length - 1) { stopMap(); return; }
-    setMapFrame(MAP.frame + 1);
-  }, 260);
-}
-function stopMap() {
-  if (MAP.playing) clearInterval(MAP.playing);
-  MAP.playing = null;
-  const b = $("#map-play"); if (b) b.textContent = "▶ 再生";
+// その月に熱い言葉の順番（占有率 × 平均からの伸び。差の表示では増え幅）
+function hotOrder(f, mode) {
+  const sh = KM.share[f];
+  const score = KM.words.map((_, j) => {
+    const s = sh[j], a = MAP.avg[j];
+    return mode === "diff" ? s - a : s * Math.log((s + 20) / (a + 20) + 1);
+  });
+  return score.map((v, j) => [v, j]).filter(([v]) => v > 0).sort((a, b) => b[0] - a[0]).map(([, j]) => j);
 }
 
-function renderMapView(frame) {
-  if (!KM) { $("#map-frame").textContent = "地図のデータがまだありません"; return; }
-  if (frame) { const i = KM.frames.indexOf(frame); if (i >= 0) MAP.frame = i; }
-  // 年の目盛り
-  const n = KM.frames.length;
-  $("#map-years").innerHTML = KM.frames.map((f, i) => (f.endsWith("-01") && Number(f.slice(0, 4)) % 2 === 0 ? `<span style="left:${(i / (n - 1)) * 100}%">${f.slice(0, 4)}</span>` : "")).join("");
-  $("#map-slider").value = MAP.frame;
-  setHash(`map/${KM.frames[MAP.frame]}`);
-  drawMap();
-}
-
-function drawMap() {
-  if (!KM || view !== "map") return;
-  const cv = $("#map-canvas"), wrap = cv.parentElement;
-  const W = wrap.clientWidth, H = Math.round(Math.min(W * 0.7, 620));
-  const dpr = window.devicePixelRatio || 1;
-  cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + "px";
-  const ctx = cv.getContext("2d");
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, W, H);
-  const f = MAP.frame, mode = MAP.mode;
-  $("#map-frame").textContent = frameLabel(KM.frames[f]);
-
-  // 熱の場（小さな画像に描いてから拡大＝なめらかなぼかし）
-  const g = mapField(f, mode), vmax = MAP.vmax[mode];
-  const warm = hexToRgb(cssColor("--s2") || "#f47230"), cool = hexToRgb(cssColor("--s1") || "#257de0");
+// 熱の地図を (x0, y0, W, H) の範囲に描く。画面と書き出しの両方で使う
+function paintHeat(ctx, x0, y0, W, H, f, mode, pal, opt = {}) {
+  const g = mapField(f, mode), vmax = MAP.vmax[mode] * (opt.gain ?? 1);
+  const warm = hexToRgb(pal.warm), cool = hexToRgb(pal.cool);
   const off = document.createElement("canvas"); off.width = MAP_GW; off.height = MAP_GH;
   const octx = off.getContext("2d"), img = octx.createImageData(MAP_GW, MAP_GH);
   for (let i = 0; i < g.length; i++) {
@@ -919,43 +916,90 @@ function drawMap() {
     img.data[i * 4] = c[0]; img.data[i * 4 + 1] = c[1]; img.data[i * 4 + 2] = c[2]; img.data[i * 4 + 3] = Math.round(a * 235);
   }
   octx.putImageData(img, 0, 0);
+  ctx.save();
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
-  ctx.drawImage(off, 0, 0, W, H);
-
-  // 言葉の点
-  const pad = 6;
-  MAP.pts = KM.xy.map(([x, y]) => [pad + x * (W - 2 * pad), pad + (1 - y) * (H - 2 * pad)]);
-  ctx.fillStyle = cssColor("--faint");
-  MAP.pts.forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 1.6, 0, 7); ctx.fill(); });
-
-  // ラベル: その時期に熱い言葉（占有率 × 平均からの伸び）を、重ならないように
-  const sh = KM.share[f];
-  const score = KM.words.map((_, j) => {
-    const s = sh[j], a = MAP.avg[j];
-    return mode === "diff" ? s - a : s * Math.log((s + 20) / (a + 20) + 1);
-  });
-  const order = score.map((v, j) => [v, j]).filter(([v]) => v > 0).sort((a, b) => b[0] - a[0]).map(([, j]) => j);
-  const placed = [];
-  ctx.font = `12px system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif`;
+  ctx.drawImage(off, x0, y0, W, H);
+  const pad = opt.pad ?? 6;
+  const pts = KM.xy.map(([x, y]) => [x0 + pad + x * (W - 2 * pad), y0 + pad + (1 - y) * (H - 2 * pad)]);
+  ctx.fillStyle = pal.dot;
+  const r = opt.dot ?? 1.6;
+  pts.forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); });
+  // ラベル（重ならないように）
+  const order = hotOrder(f, mode), placed = [], fs = opt.font ?? 12, maxLabels = opt.labels ?? 16;
+  ctx.font = `${fs}px ${pal.sans}`;
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  const ink = cssColor("--ink"), surf = cssColor("--surface");
+  const lift = fs * 0.85, th = fs + 5;
   for (const j of order) {
-    if (placed.length >= 16) break;
-    const [x, y] = MAP.pts[j], tw = ctx.measureText(KM.words[j]).width + 8, th = 17;
-    const box = [x - tw / 2, y - th / 2 - 10, tw, th];
-    if (box[0] < 0 || box[0] + tw > W || box[1] < 0) continue;
+    if (placed.length >= maxLabels) break;
+    const [x, y] = pts[j], tw = ctx.measureText(KM.words[j]).width + 8;
+    const box = [x - tw / 2, y - th / 2 - lift, tw, th];
+    if (box[0] < x0 || box[0] + tw > x0 + W || box[1] < y0) continue;
     if (placed.some((b) => !(box[0] + box[2] < b[0] || b[0] + b[2] < box[0] || box[1] + box[3] < b[1] || b[1] + b[3] < box[1]))) continue;
     placed.push(box);
-    ctx.globalAlpha = 0.82; ctx.fillStyle = surf; ctx.beginPath(); ctx.roundRect(box[0], box[1], box[2], box[3], 4); ctx.fill(); ctx.globalAlpha = 1;
-    ctx.fillStyle = ink; ctx.fillText(KM.words[j], x, y - 10);
-    ctx.beginPath(); ctx.arc(x, y, 2.6, 0, 7); ctx.fill();
+    ctx.globalAlpha = 0.82; ctx.fillStyle = pal.surf; ctx.beginPath(); ctx.roundRect(box[0], box[1], box[2], box[3], 4); ctx.fill(); ctx.globalAlpha = 1;
+    ctx.fillStyle = pal.ink; ctx.fillText(KM.words[j], x, y - lift);
+    ctx.beginPath(); ctx.arc(x, y, r + 1, 0, 7); ctx.fill();
   }
-  // カーソル位置の言葉
+  ctx.restore();
+  return { order, pts };
+}
+const SANS = `system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif`;
+const SERIF = `"Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif`;
+const screenPalette = () => ({ warm: cssColor("--s2") || "#f47230", cool: cssColor("--s1") || "#257de0", dot: cssColor("--faint"), ink: cssColor("--ink"), surf: cssColor("--surface"), sans: SANS });
+
+function setAlbumMonth(m) {
+  albumMonth = m;
+  renderAlbumView();
+}
+function playMap() {
+  let i = MAP_MONTHS.indexOf(albumMonth);
+  if (i < 0 || i >= MAP_MONTHS.length - 1) i = -1;
+  $("#map-play").textContent = "❚❚ 停止";
+  MAP.playing = setInterval(() => {
+    i += 1;
+    if (i >= MAP_MONTHS.length) { stopMap(); return; }
+    setAlbumMonth(MAP_MONTHS[i]);
+  }, 300);
+}
+function stopMap() {
+  const was = !!MAP.playing;
+  if (MAP.playing) clearInterval(MAP.playing);
+  MAP.playing = null;
+  const b = $("#map-play"); if (b) b.textContent = "▶ 再生";
+  if (was && view === "album" && albumMonth) renderAlbum(albumMonth);  // 再生中は省いていた下の欄を描く
+}
+
+function renderAlbumHero(m) {
+  if (!KM) return;
+  const f = mapFrameOf(m);
+  $("#album-map-sec").hidden = f < 0;
+  if (f < 0) return;
+  $("#map-frame").textContent = jMonth(m);
+  $("#map-frame-sub").textContent = albumSub(m);
+  $("#map-markers").innerHTML = markersHtml(m.slice(0, 4));
+  $("#map-slider").value = MAP_MONTHS.indexOf(m);
+  drawMap();
+}
+
+function drawMap() {
+  if (!KM || view !== "album" || !albumMonth) return;
+  const f = mapFrameOf(albumMonth);
+  if (f < 0) return;
+  const cv = $("#map-canvas"), wrap = cv.parentElement;
+  const W = wrap.clientWidth, H = Math.round(Math.min(W * 0.7, 620));
+  const dpr = window.devicePixelRatio || 1;
+  cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + "px";
+  const ctx = cv.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  const pal = screenPalette();
+  const { order, pts } = paintHeat(ctx, 0, 0, W, H, f, MAP.mode, pal);
+  MAP.pts = pts;
   if (MAP.hover >= 0) {
-    const [x, y] = MAP.pts[MAP.hover];
-    ctx.strokeStyle = ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 6, 0, 7); ctx.stroke();
+    const [x, y] = pts[MAP.hover];
+    ctx.strokeStyle = pal.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 6, 0, 7); ctx.stroke();
   }
-  renderMapList(order, score);
+  renderMapList(f, order);
   renderMapLegend();
 }
 
@@ -966,11 +1010,11 @@ function renderMapLegend() {
     : `<span>平均より冷えた</span><span class="ramp" style="background:linear-gradient(90deg, ${cool}, transparent, ${warm})"></span><span>平均より熱い</span>`;
 }
 
-function renderMapList(order, score) {
-  const f = MAP.frame, sh = KM.share[f];
+function renderMapList(f, order) {
+  const sh = KM.share[f];
   const pct2 = (v) => (v / 100).toFixed(1) + "%";
   const rows = order.slice(0, 10);
-  $("#map-list-title").textContent = MAP.mode === "share" ? "この時期に熱い言葉" : "平均より熱い言葉";
+  $("#map-list-title").textContent = MAP.mode === "share" ? "この月に熱い言葉" : "平均より熱い言葉";
   $("#map-list-sub").textContent = MAP.mode === "share" ? "占有率が大きく、全期間平均より伸びているもの" : "全期間平均からの増え幅が大きいもの";
   $("#map-list").innerHTML = rows.length ? `<table><thead><tr><th>言葉</th><th class="num">占有率</th><th class="num">平均</th></tr></thead><tbody>${rows.map((j) => `<tr class="click" data-j="${j}">
       <td>${esc(KM.words[j])}</td><td class="num">${pct2(sh[j])}</td><td class="num sig">${pct2(MAP.avg[j])}</td></tr>`).join("")}</tbody></table>` : `<div class="empty">該当なし</div>`;
@@ -979,7 +1023,7 @@ function renderMapList(order, score) {
     tr.addEventListener("mouseenter", () => { MAP.hover = Number(tr.dataset.j); drawMap(); });
     tr.addEventListener("mouseleave", () => { MAP.hover = -1; drawMap(); });
   });
-  $("#map-note").textContent = `${KM.words.length}語。配置は${KM.layout_generated_at.slice(0, 10)}に計算。軸に意味はなく、近い言葉ほど同じ作品に付きやすいことを表します。`;
+  $("#map-note").textContent = `地図: よく一緒に付くキーワードほど近くに並べた${KM.words.length}語（配置は${KM.layout_generated_at.slice(0, 10)}に計算、軸に意味はありません）。言葉にカーソルで推移、クリックで「推移」に追加。`;
 }
 
 function mapHover(e) {
@@ -988,11 +1032,281 @@ function mapHover(e) {
   MAP.pts.forEach(([px, py], j) => { const d = (px - x) ** 2 + (py - y) ** 2; if (d < bd) { bd = d; best = j; } });
   if (best !== MAP.hover) { MAP.hover = best; drawMap(); }
   if (best < 0) { hideTip(); return; }
-  const series = KM.share.map((row, i) => (KM.frames[i] === "recent" ? null : row[best] / 10000));
-  const months = KM.frames.filter((f) => f !== "recent");
-  showTip(`<div><b>${esc(KM.words[best])}</b>　${frameLabel(KM.frames[MAP.frame])} ${(KM.share[MAP.frame][best] / 100).toFixed(1)}%（全期間平均 ${(MAP.avg[best] / 100).toFixed(1)}%）</div>
-    ${sparkline(series.filter((v) => v !== null), { w: 220, h: 40 })}
-    <div class="sig">${months[0]}〜${months[months.length - 1]}の占有率・クリックで「推移」に追加</div>`, e);
+  const f = mapFrameOf(albumMonth);
+  const series = MAP_MONTHS.map((m) => KM.share[mapFrameOf(m)][best] / 10000);
+  showTip(`<div><b>${esc(KM.words[best])}</b>　${jMonth(albumMonth)} ${(KM.share[f][best] / 100).toFixed(1)}%（全期間平均 ${(MAP.avg[best] / 100).toFixed(1)}%）</div>
+    ${sparkline(series, { w: 220, h: 40 })}
+    <div class="sig">${MAP_MONTHS[0]}〜${MAP_MONTHS[MAP_MONTHS.length - 1]}の占有率・クリックで「推移」に追加</div>`, e);
+}
+
+// ================= 動画の書き出し（APNG / MP4） =================
+const EX = { format: "apng", size: "wide", busy: false, cancel: false, url: null };
+const EX_SIZES = { wide: [1280, 720], square: [1080, 1080] };
+// 書き出しは画面の明暗にかかわらず明るい配色で固定（どこに貼っても同じ見え方にするため）
+const EX_PAL = { bg: "#f7f5f0", card: "#ffffff", ink: "#191919", muted: "#666666", faint: "#a8a296", line: "#e6e1d6",
+  warm: "#f47230", cool: "#257de0", dot: "#bdb7ab", surf: "#ffffff", sans: SANS };
+const MP4_MUXER_URL = "https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.js";
+
+function prepareExport() {
+  const opts = MAP_MONTHS.map((m) => `<option value="${m}">${jMonth(m)}</option>`).join("");
+  $("#ex-from").innerHTML = opts; $("#ex-to").innerHTML = opts;
+  $("#ex-from").value = MAP_MONTHS[0]; $("#ex-to").value = MAP_MONTHS[MAP_MONTHS.length - 1];
+  $("#export-open").addEventListener("click", () => {
+    const p = $("#export-panel"); p.hidden = !p.hidden;
+    $("#export-open").textContent = p.hidden ? "動画で書き出す" : "書き出しを閉じる";
+    if (!p.hidden) renderExportPreview();
+  });
+  const seg = (id, key) => $(id).addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    EX[key] = b.dataset.v;
+    $$(id + " button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+    renderExportPreview();
+  });
+  seg("#ex-format", "format"); seg("#ex-size", "size");
+  ["#ex-from", "#ex-to", "#ex-speed"].forEach((id) => $(id).addEventListener("change", renderExportPreview));
+  $("#ex-run").addEventListener("click", runExport);
+  $("#ex-cancel").addEventListener("click", () => { EX.cancel = true; });
+}
+
+function exportRange() {
+  let a = MAP_MONTHS.indexOf($("#ex-from").value), b = MAP_MONTHS.indexOf($("#ex-to").value);
+  if (a > b) [a, b] = [b, a];
+  return MAP_MONTHS.slice(a, b + 1);
+}
+
+function renderExportPreview() {
+  if (!KM || $("#export-panel").hidden) return;
+  const [W, H] = EX_SIZES[EX.size], months = exportRange(), ms = Number($("#ex-speed").value);
+  const cv = $("#ex-preview");
+  cv.width = W; cv.height = H;
+  drawExportFrame(cv.getContext("2d"), W, H, months[0], months);
+  const sec = (months.length * ms + 2000) / 1000;
+  $("#ex-summary").textContent = `${jMonth(months[0])}〜${jMonth(months[months.length - 1])}・${months.length}コマ・約${sec.toFixed(0)}秒（最後のコマは2秒止まります）・${MAP.mode === "share" ? "占有率" : "全期間平均との差"}の表示`;
+  // 目安（2013〜2026年の164コマで実測: APNG 横長31MB、MP4 横長6MB）
+  const estMB = EX.format === "apng" ? (months.length * (EX.size === "wide" ? 0.19 : 0.22)) : (sec * 0.1);
+  $("#ex-hint").textContent = EX.format === "apng"
+    ? `APNG は画質が良く繰り返し再生されますが、X（旧Twitter）では動きません。目安 ${estMB.toFixed(0)}MB 前後。長い期間なら MP4 のほうが小さくなります。`
+    : `MP4 は X などへの投稿向けです（ブラウザの動画エンコード機能を使います）。目安 ${Math.max(1, estMB).toFixed(0)}MB 前後。`;
+}
+
+function wrapText(ctx, text, maxW, maxLines) {
+  const lines = [];
+  let cur = "";
+  for (const ch of text) {
+    if (ctx.measureText(cur + ch).width > maxW) {
+      lines.push(cur); cur = ch;
+      if (lines.length === maxLines) break;
+    } else cur += ch;
+  }
+  if (lines.length < maxLines && cur) lines.push(cur);
+  const used = lines.join("").length;
+  if (used < [...text].length) {
+    let last = lines[lines.length - 1];
+    while (last && ctx.measureText(last + "…").width > maxW) last = last.slice(0, -1);
+    lines[lines.length - 1] = last + "…";
+  }
+  return lines;
+}
+
+// 書き出しの1コマ = アルバムの1ページ
+function drawExportFrame(ctx, W, H, m, months) {
+  const P = EX_PAL, f = mapFrameOf(m), wide = W > H, mode = MAP.mode;
+  ctx.save();
+  ctx.fillStyle = P.bg; ctx.fillRect(0, 0, W, H);
+  const card = (x, y, w, h) => { ctx.fillStyle = P.card; ctx.strokeStyle = P.line; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect(x, y, w, h, 14); ctx.fill(); ctx.stroke(); };
+  const text = (t, x, y, size, color, opt = {}) => {
+    ctx.font = `${opt.weight || 400} ${size}px ${opt.serif ? SERIF : SANS}`;
+    ctx.fillStyle = color; ctx.textAlign = opt.align || "left"; ctx.textBaseline = opt.base || "alphabetic";
+    ctx.fillText(t, x, y);
+  };
+  // 見出し
+  const M = 40;
+  text(jMonth(m), M, wide ? 78 : 92, wide ? 50 : 60, P.ink, { serif: true, weight: 600 });
+  text(mode === "share" ? "なろう日間ランキング・キーワードの熱の地図" : "なろう日間ランキング・キーワードの熱（全期間平均との差）", M, wide ? 108 : 128, wide ? 16 : 19, P.muted);
+  text("Narou Trend Radar", W - M, wide ? 58 : 66, wide ? 16 : 19, P.muted, { align: "right" });
+
+  // 地図
+  const mapBox = wide ? [M, 128, 820, H - 128 - 92] : [M, 152, W - 2 * M, 600];
+  card(...mapBox);
+  const inset = 14;
+  const { order } = paintHeat(ctx, mapBox[0] + inset, mapBox[1] + inset, mapBox[2] - 2 * inset, mapBox[3] - 2 * inset, f, mode,
+    EX_PAL, { font: wide ? 15 : 17, labels: wide ? 14 : 16, dot: 1.8, pad: 8, gain: 0.7 });
+
+  // 情報（熱い言葉3つ・月間1位・今年の漢字）
+  const sh = KM.share[f], top3 = order.slice(0, 3);
+  const alb = LT && LT.albums[m], top = alb && alb.top_novels[0];
+  const yr = m.slice(0, 4), kanji = EV && EV.years[yr] && EV.years[yr].markers && EV.years[yr].markers.kanji;
+  const block = (x, y, w, h) => {
+    // 熱い言葉
+    let yy = y;
+    text(mode === "share" ? "熱い言葉（平均より伸びたもの）" : "平均より熱い言葉", x, yy, 15, P.muted);
+    text("占有率", x + w, yy, 13, P.faint, { align: "right" }); yy += 12;
+    top3.forEach((j, i) => {
+      yy += wide ? 42 : 38;
+      text(String(i + 1), x, yy, 16, P.faint, { weight: 600 });
+      text(KM.words[j], x + 24, yy, wide ? 28 : 26, P.ink, { weight: 600 });
+      text(`${(sh[j] / 100).toFixed(1)}%`, x + w, yy, 16, P.muted, { align: "right" });
+    });
+    return yy;
+  };
+  const novel = (x, y, w) => {
+    text("月間1位", x, y, 15, P.muted);
+    if (!top) return;
+    ctx.font = `600 ${wide ? 21 : 20}px ${SANS}`;
+    const lines = wrapText(ctx, top.title, w, 2);
+    lines.forEach((l, i) => text(l, x, y + 34 + i * (wide ? 28 : 27), wide ? 21 : 20, P.ink, { weight: 600 }));
+    text(`最高${top.best}位・${top.days}日ランクイン`, x, y + 34 + lines.length * (wide ? 28 : 27) + 4, 14, P.muted);
+  };
+  const kanjiBlock = (x, y) => {
+    text(`${yr}年の漢字`, x, y, 15, P.muted);
+    text(kanji ? kanji : "—", x, y + (wide ? 74 : 70), wide ? 64 : 60, kanji ? P.ink : P.faint, { serif: true, weight: 600 });
+  };
+  if (wide) {
+    const x = mapBox[0] + mapBox[2] + 32, w = W - M - x;
+    const y1 = block(x, 160, w, 0);
+    ctx.strokeStyle = P.line; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x, y1 + 28); ctx.lineTo(x + w, y1 + 28); ctx.stroke();
+    novel(x, y1 + 64, w);
+    ctx.beginPath(); ctx.moveTo(x, y1 + 196); ctx.lineTo(x + w, y1 + 196); ctx.stroke();
+    kanjiBlock(x, y1 + 232);
+  } else {
+    const y = 790, colW = (W - 2 * M - 48) / 3;
+    block(M, y, colW);
+    novel(M + colW + 24, y, colW);
+    kanjiBlock(M + 2 * (colW + 24), y);
+  }
+
+  // 時間軸
+  const ty = H - 58, tx0 = M, tx1 = W - M;
+  ctx.strokeStyle = P.line; ctx.lineWidth = 4; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(tx0, ty); ctx.lineTo(tx1, ty); ctx.stroke();
+  const k = months.indexOf(m), n = Math.max(months.length - 1, 1);
+  const px = tx0 + (k / n) * (tx1 - tx0);
+  ctx.strokeStyle = P.warm; ctx.beginPath(); ctx.moveTo(tx0, ty); ctx.lineTo(px, ty); ctx.stroke();
+  ctx.fillStyle = P.warm; ctx.beginPath(); ctx.arc(px, ty, 7, 0, 7); ctx.fill();
+  const years = [...new Set(months.map((x) => x.slice(0, 4)))];
+  const step = Math.ceil(years.length / (wide ? 14 : 10));
+  let lastX = -1e9;
+  years.forEach((y, i) => {
+    if (i % step) return;
+    const idx = months.findIndex((x) => x.startsWith(y)), x = tx0 + (idx / n) * (tx1 - tx0);
+    if (x - lastX < 44) return;  // 端数の年（2013年は5月から）でラベルが重ならないように
+    lastX = x;
+    text(y, x, ty + 22, 12, P.muted, { align: idx === 0 ? "left" : "center" });
+  });
+  text("データ: 小説家になろう 公式API（日間ランキング上位300作品）／今年の漢字: 日本漢字能力検定協会", M, H - 12, 11.5, P.faint);
+  text("hamatz.github.io/narou_trend_radar", W - M, H - 12, 11.5, P.faint, { align: "right" });
+  ctx.restore();
+}
+
+// ---- APNG: 1コマずつ圧縮して書き足す（全コマをメモリに持たない） ----
+const CRC_TABLE = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(parts) { let c = 0xffffffff; for (const p of parts) for (let i = 0; i < p.length; i++) c = CRC_TABLE[(c ^ p[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+function u32(v) { return new Uint8Array([(v >>> 24) & 255, (v >>> 16) & 255, (v >>> 8) & 255, v & 255]); }
+function u16(v) { return new Uint8Array([(v >>> 8) & 255, v & 255]); }
+function concat(arrs) { const n = arrs.reduce((a, b) => a + b.length, 0), out = new Uint8Array(n); let o = 0; for (const a of arrs) { out.set(a, o); o += a.length; } return out; }
+function chunk(type, data) { const t = new TextEncoder().encode(type); return [u32(data.length), t, data, u32(crc32([t, data]))]; }
+async function deflate(bytes) {
+  const cs = new CompressionStream("deflate");
+  const stream = new Blob([bytes]).stream().pipeThrough(cs);
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+function filterSub(rgba, W, H) {
+  const stride = W * 4, out = new Uint8Array(H * (stride + 1));
+  for (let y = 0; y < H; y++) {
+    const o = y * (stride + 1), r = y * stride;
+    out[o] = 1;  // Sub フィルタ
+    for (let i = 0; i < stride; i++) out[o + 1 + i] = (rgba[r + i] - (i >= 4 ? rgba[r + i - 4] : 0)) & 255;
+  }
+  return out;
+}
+async function encodeAPNG(months, W, H, ms, onProgress) {
+  if (typeof CompressionStream === "undefined") throw new Error("このブラウザは APNG の書き出しに必要な圧縮機能に対応していません");
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const ctx = cv.getContext("2d", { willReadFrequently: true });
+  const parts = [new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10])];
+  parts.push(...chunk("IHDR", concat([u32(W), u32(H), new Uint8Array([8, 6, 0, 0, 0])])));
+  parts.push(...chunk("acTL", concat([u32(months.length), u32(0)])));
+  let seq = 0;
+  for (let i = 0; i < months.length; i++) {
+    if (EX.cancel) throw new Error("中止しました");
+    drawExportFrame(ctx, W, H, months[i], months);
+    const raw = filterSub(ctx.getImageData(0, 0, W, H).data, W, H);
+    const z = await deflate(raw);
+    const delay = i === months.length - 1 ? ms + 2000 : ms;
+    parts.push(...chunk("fcTL", concat([u32(seq++), u32(W), u32(H), u32(0), u32(0), u16(delay), u16(1000), new Uint8Array([0, 0])])));
+    if (i === 0) parts.push(...chunk("IDAT", z));
+    else parts.push(...chunk("fdAT", concat([u32(seq++), z])));
+    onProgress(i + 1, months.length);
+  }
+  parts.push(...chunk("IEND", new Uint8Array(0)));
+  return new Blob(parts, { type: "image/png" });
+}
+
+// ---- MP4: WebCodecs でエンコードし、mp4-muxer で MP4 にまとめる ----
+function loadScript(src) {
+  return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = () => rej(new Error("ライブラリを読み込めませんでした")); document.head.appendChild(s); });
+}
+async function encodeMP4(months, W, H, ms, onProgress) {
+  if (typeof VideoEncoder === "undefined") throw new Error("このブラウザは MP4 の書き出し（WebCodecs）に対応していません。APNG を使うか、Chrome / Edge / Safari でお試しください");
+  if (typeof Mp4Muxer === "undefined") await loadScript(MP4_MUXER_URL);
+  const FPS = 10, base = { width: W, height: H, bitrate: 6_000_000, framerate: FPS };
+  let codec = null, kind = null;
+  for (const [c, k] of [["avc1.640028", "avc"], ["avc1.4d0028", "avc"], ["avc1.42003e", "avc"], ["vp09.00.40.08", "vp9"]]) {
+    try { if ((await VideoEncoder.isConfigSupported({ ...base, codec: c })).supported) { codec = c; kind = k; break; } } catch (e) { /* 次を試す */ }
+  }
+  if (!codec) throw new Error("このブラウザでは使える動画の形式が見つかりませんでした。APNG をお試しください");
+  const muxer = new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), video: { codec: kind, width: W, height: H }, fastStart: "in-memory" });
+  let failure = null;
+  const enc = new VideoEncoder({ output: (c, meta) => muxer.addVideoChunk(c, meta), error: (e) => { failure = e; } });
+  enc.configure({ ...base, codec, ...(kind === "avc" ? { avc: { format: "avc" } } : {}) });
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const ctx = cv.getContext("2d");
+  const per = Math.max(1, Math.round(ms / (1000 / FPS)));
+  let t = 0;
+  for (let i = 0; i < months.length; i++) {
+    if (EX.cancel) throw new Error("中止しました");
+    if (failure) throw failure;
+    drawExportFrame(ctx, W, H, months[i], months);
+    const reps = i === months.length - 1 ? per + 2 * FPS : per;
+    for (let r = 0; r < reps; r++, t++) {
+      const vf = new VideoFrame(cv, { timestamp: Math.round((t * 1e6) / FPS), duration: Math.round(1e6 / FPS) });
+      enc.encode(vf, { keyFrame: t % (FPS * 2) === 0 });
+      vf.close();
+      while (enc.encodeQueueSize > 8) await new Promise((r2) => setTimeout(r2, 5));
+    }
+    onProgress(i + 1, months.length);
+    await new Promise((r2) => setTimeout(r2, 0));
+  }
+  await enc.flush();
+  if (failure) throw failure;
+  muxer.finalize();
+  return { blob: new Blob([muxer.target.buffer], { type: "video/mp4" }), codec: kind };
+}
+
+async function runExport() {
+  if (EX.busy) return;
+  const months = exportRange(), [W, H] = EX_SIZES[EX.size], ms = Number($("#ex-speed").value);
+  EX.busy = true; EX.cancel = false;
+  $("#ex-run").disabled = true; $("#ex-cancel").hidden = false; $("#ex-link").hidden = true;
+  if (EX.url) { URL.revokeObjectURL(EX.url); EX.url = null; }
+  const status = $("#ex-status");
+  status.textContent = "書き出しの準備中…";
+  const t0 = performance.now();
+  const progress = (i, n) => { status.textContent = `書き出し中… ${i} / ${n} コマ`; };
+  try {
+    let blob, note = "";
+    if (EX.format === "apng") blob = await encodeAPNG(months, W, H, ms, progress);
+    else { const r = await encodeMP4(months, W, H, ms, progress); blob = r.blob; if (r.codec !== "avc") note = "（このブラウザでは H.264 が使えなかったため VP9 で書き出しました。X など一部のサービスでは再生できない場合があります）"; }
+    EX.url = URL.createObjectURL(blob);
+    const name = `narou-heatmap_${months[0]}_${months[months.length - 1]}_${MAP.mode}_${EX.size}.${EX.format === "apng" ? "png" : "mp4"}`;
+    const a = $("#ex-link");
+    a.href = EX.url; a.download = name; a.hidden = false; a.textContent = `保存する（${(blob.size / 1048576).toFixed(1)}MB）`;
+    status.textContent = `できました。${months.length}コマ・${((performance.now() - t0) / 1000).toFixed(0)}秒${note}`;
+  } catch (e) {
+    status.textContent = `書き出せませんでした: ${e.message || e}`;
+  } finally {
+    EX.busy = false; $("#ex-run").disabled = false; $("#ex-cancel").hidden = true;
+  }
 }
 
 // ================= このページについて =================
@@ -1003,8 +1317,7 @@ function renderAbout() {
     <h3>画面</h3><ul>
       <li><b>今日</b>: 昨日からの変化。まとめは数値から決まった書き方で作る要約で、AIの解説があるときはそちらを表示します。</li>
       <li><b>推移</b>: キーワードや市場の形の長期の動き。同じ時間軸に、なろう原作アニメの放送本数と、その時期の出来事を重ねられます。</li>
-      <li><b>地図</b>: キーワードを「よく一緒に付くものほど近く」に並べた地図に、時期ごとの占有率を塗ったもの。熱の移り変わりを再生できます。</li>
-      <li><b>アルバム</b>: 月ごとの「なろう」と世の中の様子。</li></ul>
+      <li><b>アルバム</b>: 月ごとの「なろう」と世の中の様子。一番上はキーワードの地図（よく一緒に付く言葉ほど近くに並べた地図）にその月の占有率を塗ったもので、再生すると月をめくりながら熱の移り変わりを見られます。好きな期間を APNG か MP4 の動画として書き出せます。</li></ul>
     <h3>指標の読み方</h3><ul>
       <li>占有率: そのキーワードを含む作品の日間ポイント合計 ÷ 全体。1作品に複数のキーワードが付くので、合計は100%を超えます。</li>
       <li>上昇・減速: 直近3日の平均占有率を、その前7日と比べて25%以上伸びた／20%以上落ちたもの（5作品以上）。</li>
@@ -1025,7 +1338,7 @@ function renderAbout() {
 
 // ================= 起動 =================
 let rt;
-addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (R && view === "trends") renderTrends(); if (KM && view === "map") drawMap(); }, 150); });
+addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (R && view === "trends") renderTrends(); if (KM && view === "album") { drawMap(); renderExportPreview(); } }, 150); });
 
 (async () => {
   R = await getJSON("./data/latest_report.json");
@@ -1033,7 +1346,7 @@ addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if 
   renderMeta(); renderToday(); fillKwOptions(); renderAbout();
   const h = parseHash(); go(h.view, { ...h, keepScroll: true });
   [LT, EV, MD, KM] = await Promise.all([getJSON("./data/longterm.json"), getJSON("./data/events.json"), getJSON("./data/media.json"), getJSON("./data/kwmap.json")]);
-  if (KM) prepareMap();
+  if (KM) { prepareMap(); prepareExport(); }
   if (LT && (!LT.months || LT.months.length < 2)) LT = null;
   fillKwOptions(); renderAbout();
   const h2 = parseHash(); go(h2.view, { ...h2, keepScroll: true });
